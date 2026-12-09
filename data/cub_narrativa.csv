@@ -1,0 +1,136 @@
+"hotel","lead_band","deposit_type","market_segment","n","canceled","rate"
+"City Hotel","0–7","No Deposit","Aviation",191,39,0.204188481675393
+"City Hotel","8–30","No Deposit","Aviation",46,13,0.282608695652174
+"City Hotel","0–7","No Deposit","Complementary",410,48,0.117073170731707
+"Resort Hotel","0–7","No Deposit","Complementary",100,10,0.1
+"City Hotel","8–30","No Deposit","Complementary",82,10,0.121951219512195
+"Resort Hotel","8–30","No Deposit","Complementary",63,11,0.174603174603175
+"City Hotel","31–90","No Deposit","Complementary",38,6,0.157894736842105
+"Resort Hotel","31–90","No Deposit","Complementary",28,8,0.285714285714286
+"City Hotel","91–180","No Deposit","Complementary",9,0,0
+"Resort Hotel","91–180","No Deposit","Complementary",9,4,0.444444444444444
+"City Hotel","181–365","No Deposit","Complementary",2,0,0
+"Resort Hotel","181–365","No Deposit","Complementary",1,0,0
+"City Hotel",">365","No Deposit","Complementary",1,0,0
+"City Hotel","0–7","No Deposit","Corporate",1354,110,0.0812407680945347
+"Resort Hotel","0–7","No Deposit","Corporate",1345,96,0.0713754646840149
+"City Hotel","8–30","No Deposit","Corporate",815,106,0.130061349693252
+"Resort Hotel","8–30","No Deposit","Corporate",501,84,0.167664670658683
+"City Hotel","31–90","No Deposit","Corporate",340,55,0.161764705882353
+"Resort Hotel","31–90","No Deposit","Corporate",391,148,0.378516624040921
+"City Hotel","91–180","No Deposit","Corporate",153,72,0.470588235294118
+"Resort Hotel","91–180","No Deposit","Corporate",32,5,0.15625
+"City Hotel","181–365","No Deposit","Corporate",11,3,0.272727272727273
+"Resort Hotel","181–365","No Deposit","Corporate",15,0,0
+"City Hotel","0–7","Non Refund","Corporate",32,28,0.875
+"Resort Hotel","0–7","Non Refund","Corporate",11,5,0.454545454545455
+"City Hotel","8–30","Non Refund","Corporate",34,33,0.970588235294118
+"Resort Hotel","8–30","Non Refund","Corporate",14,13,0.928571428571429
+"City Hotel","31–90","Non Refund","Corporate",145,141,0.972413793103448
+"City Hotel","91–180","Non Refund","Corporate",77,72,0.935064935064935
+"City Hotel","181–365","Non Refund","Corporate",21,20,0.952380952380952
+"City Hotel","31–90","Refundable","Corporate",3,0,0
+"City Hotel","91–180","Refundable","Corporate",1,1,1
+"City Hotel","0–7","No Deposit","Direct",2289,248,0.108344255133246
+"Resort Hotel","0–7","No Deposit","Direct",2964,171,0.0576923076923077
+"City Hotel","8–30","No Deposit","Direct",1194,244,0.204355108877722
+"Resort Hotel","8–30","No Deposit","Direct",1096,196,0.178832116788321
+"City Hotel","31–90","No Deposit","Direct",1230,273,0.221951219512195
+"Resort Hotel","31–90","No Deposit","Direct",1144,217,0.189685314685315
+"City Hotel","91–180","No Deposit","Direct",997,184,0.184553660982949
+"Resort Hotel","91–180","No Deposit","Direct",811,158,0.19482120838471
+"City Hotel","181–365","No Deposit","Direct",363,89,0.245179063360882
+"Resort Hotel","181–365","No Deposit","Direct",488,133,0.272540983606557
+"City Hotel",">365","No Deposit","Direct",1,1,1
+"Resort Hotel",">365","No Deposit","Direct",4,2,0.5
+"City Hotel","0–7","Non Refund","Direct",2,0,0
+"City Hotel","8–30","Non Refund","Direct",6,6,1
+"Resort Hotel","8–30","Non Refund","Direct",1,0,0
+"City Hotel","91–180","Non Refund","Direct",10,10,1
+"Resort Hotel","0–7","Refundable","Direct",3,0,0
+"Resort Hotel","8–30","Refundable","Direct",2,1,0.5
+"City Hotel","31–90","Refundable","Direct",1,1,1
+"City Hotel","0–7","No Deposit","Groups",360,49,0.136111111111111
+"Resort Hotel","0–7","No Deposit","Groups",280,33,0.117857142857143
+"City Hotel","8–30","No Deposit","Groups",815,195,0.239263803680982
+"Resort Hotel","8–30","No Deposit","Groups",490,124,0.253061224489796
+"City Hotel","31–90","No Deposit","Groups",1738,398,0.228998849252014
+"Resort Hotel","31–90","No Deposit","Groups",769,227,0.29518855656697
+"City Hotel","91–180","No Deposit","Groups",1306,350,0.267993874425727
+"Resort Hotel","91–180","No Deposit","Groups",771,184,0.238651102464332
+"City Hotel","181–365","No Deposit","Groups",1814,936,0.515986769570011
+"Resort Hotel","181–365","No Deposit","Groups",1642,372,0.226552984165652
+"City Hotel",">365","No Deposit","Groups",281,39,0.138790035587189
+"Resort Hotel",">365","No Deposit","Groups",243,67,0.275720164609054
+"City Hotel","0–7","Non Refund","Groups",27,26,0.962962962962963
+"Resort Hotel","0–7","Non Refund","Groups",12,8,0.666666666666667
+"City Hotel","8–30","Non Refund","Groups",212,211,0.995283018867924
+"Resort Hotel","8–30","Non Refund","Groups",18,5,0.277777777777778
+"City Hotel","31–90","Non Refund","Groups",1246,1245,0.999197431781701
+"Resort Hotel","31–90","Non Refund","Groups",196,196,1
+"City Hotel","91–180","Non Refund","Groups",1777,1777,1
+"Resort Hotel","91–180","Non Refund","Groups",611,573,0.937806873977087
+"City Hotel","181–365","Non Refund","Groups",2932,2931,0.999658935879945
+"Resort Hotel","181–365","Non Refund","Groups",558,555,0.994623655913978
+"City Hotel",">365","Non Refund","Groups",1466,1466,1
+"Resort Hotel",">365","Non Refund","Groups",117,117,1
+"Resort Hotel","0–7","Refundable","Groups",1,0,0
+"Resort Hotel","8–30","Refundable","Groups",22,0,0
+"City Hotel","31–90","Refundable","Groups",1,0,0
+"Resort Hotel","91–180","Refundable","Groups",84,11,0.130952380952381
+"Resort Hotel","181–365","Refundable","Groups",19,1,0.0526315789473684
+"Resort Hotel",">365","Refundable","Groups",3,1,0.333333333333333
+"City Hotel","0–7","No Deposit","Offline TA/TO",1150,180,0.156521739130435
+"Resort Hotel","0–7","No Deposit","Offline TA/TO",859,45,0.0523864959254948
+"City Hotel","8–30","No Deposit","Offline TA/TO",1462,211,0.144322845417237
+"Resort Hotel","8–30","No Deposit","Offline TA/TO",951,114,0.1198738170347
+"City Hotel","31–90","No Deposit","Offline TA/TO",3479,706,0.202931876976143
+"Resort Hotel","31–90","No Deposit","Offline TA/TO",1528,178,0.116492146596859
+"City Hotel","91–180","No Deposit","Offline TA/TO",2886,639,0.221413721413721
+"Resort Hotel","91–180","No Deposit","Offline TA/TO",2053,275,0.133950316609839
+"City Hotel","181–365","No Deposit","Offline TA/TO",2247,454,0.202047174009791
+"Resort Hotel","181–365","No Deposit","Offline TA/TO",1860,363,0.195161290322581
+"City Hotel",">365","No Deposit","Offline TA/TO",666,129,0.193693693693694
+"Resort Hotel",">365","No Deposit","Offline TA/TO",68,12,0.176470588235294
+"City Hotel","0–7","Non Refund","Offline TA/TO",9,9,1
+"City Hotel","8–30","Non Refund","Offline TA/TO",207,207,1
+"City Hotel","31–90","Non Refund","Offline TA/TO",806,806,1
+"Resort Hotel","31–90","Non Refund","Offline TA/TO",13,13,1
+"City Hotel","91–180","Non Refund","Offline TA/TO",1584,1584,1
+"Resort Hotel","91–180","Non Refund","Offline TA/TO",17,16,0.941176470588235
+"City Hotel","181–365","Non Refund","Offline TA/TO",1967,1966,0.999491611591256
+"Resort Hotel","181–365","Non Refund","Offline TA/TO",121,120,0.991735537190083
+"City Hotel",">365","Non Refund","Offline TA/TO",282,282,1
+"City Hotel","0–7","Refundable","Offline TA/TO",1,0,0
+"City Hotel","8–30","Refundable","Offline TA/TO",1,0,0
+"Resort Hotel","181–365","Refundable","Offline TA/TO",2,2,1
+"City Hotel","0–7","No Deposit","Online TA",4970,569,0.114486921529175
+"Resort Hotel","0–7","No Deposit","Online TA",3345,198,0.0591928251121076
+"City Hotel","8–30","No Deposit","Online TA",7677,2641,0.344014589032174
+"Resort Hotel","8–30","No Deposit","Online TA",3246,853,0.262784966112138
+"City Hotel","31–90","No Deposit","Online TA",11769,4668,0.396635228141728
+"Resort Hotel","31–90","No Deposit","Online TA",4685,1852,0.395304162219851
+"City Hotel","91–180","No Deposit","Online TA",9417,4052,0.430285653605182
+"Resort Hotel","91–180","No Deposit","Online TA",3816,1837,0.481394129979036
+"City Hotel","181–365","No Deposit","Online TA",4870,2519,0.517248459958932
+"Resort Hotel","181–365","No Deposit","Online TA",2592,1465,0.565200617283951
+"City Hotel",">365","No Deposit","Online TA",7,6,0.857142857142857
+"Resort Hotel",">365","No Deposit","Online TA",9,8,0.888888888888889
+"City Hotel","0–7","Non Refund","Online TA",10,10,1
+"Resort Hotel","0–7","Non Refund","Online TA",18,17,0.944444444444444
+"City Hotel","8–30","Non Refund","Online TA",1,1,1
+"Resort Hotel","8–30","Non Refund","Online TA",1,1,1
+"City Hotel","91–180","Non Refund","Online TA",1,0,0
+"Resort Hotel","91–180","Non Refund","Online TA",10,10,1
+"City Hotel","181–365","Non Refund","Online TA",14,13,0.928571428571429
+"Resort Hotel","181–365","Non Refund","Online TA",1,1,1
+"City Hotel","0–7","Refundable","Online TA",1,1,1
+"City Hotel","8–30","Refundable","Online TA",2,2,1
+"Resort Hotel","8–30","Refundable","Online TA",1,1,1
+"City Hotel","31–90","Refundable","Online TA",1,1,1
+"Resort Hotel","31–90","Refundable","Online TA",2,2,1
+"City Hotel","91–180","Refundable","Online TA",5,5,1
+"Resort Hotel","91–180","Refundable","Online TA",2,2,1
+"City Hotel","181–365","Refundable","Online TA",3,3,1
+"Resort Hotel","181–365","Refundable","Online TA",1,1,1
+"City Hotel","0–7","No Deposit","Undefined",2,2,1

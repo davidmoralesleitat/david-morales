@@ -1,0 +1,2267 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anàlisi de l’antelació i les cancel·lacions en les reserves de dos hotels de Portugal.">
+  <title>Antelació i cancel·lació de reserves hoteleres</title>
+  <style>:root {
+  font: 17px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #242a30;
+  background: #fff;
+  --blue: #1c587c;
+  --rust: #a84828;
+  --muted: #505b65;
+  --line: #d3d8dc;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { max-width: 1100px; margin: auto; padding: 0 32px; }
+a { color: #165886; text-underline-offset: 3px; }
+button, select { font: inherit; }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible, .chart-scroll:focus-visible {
+  outline: 3px solid #bd7919;
+  outline-offset: 3px;
+}
+.skip { position: absolute; top: -80px; left: 16px; background: white; padding: 10px; }
+.skip:focus { top: 10px; }
+header { padding-top: 56px !important; }
+.assignment { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
+h1 { max-width: 820px; font-size: 2.8rem; line-height: 1.18; font-weight: 650; margin: 0 0 24px; }
+.intro { font-size: 1.15rem; max-width: 880px; }
+.source-note, .note { font-size: .88rem; color: var(--muted); }
+.source-note { margin: 20px 0 28px; }
+nav { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .9rem; }
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+section { padding: 44px 0 32px; border-bottom: 1px solid var(--line); }
+h2 { font-size: 1.55rem; line-height: 1.35; font-weight: 650; margin: 0 0 20px; }
+p { margin: 0 0 18px; max-width: 95ch; }
+strong { font-weight: 650; }
+figure { margin: 34px 0; }
+figcaption { font-size: 1.05rem; font-weight: 650; }
+.chart-note { color: var(--muted); font-size: .9rem; margin: 5px 0 20px; }
+.note { margin-top: 24px; }
+.chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.chart-scroll svg { display: block; width: 100%; min-width: 900px; height: auto; }
+.flow:hover { fill-opacity: .85; }
+.legend { display: flex; flex-wrap: wrap; gap: 12px 26px; font-size: .85rem; margin-bottom: 12px; }
+.legend i { display: inline-block; width: 13px; height: 13px; margin-right: 7px; }
+.legend .canceled { background: var(--rust); }
+.legend .kept { background: #b7cfdc; }
+.legend .original { background: var(--blue); border-radius: 50%; }
+.legend .dedup { border: 2px solid #3f4850; transform: rotate(45deg); width: 11px; height: 11px; }
+
+.controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 30px 0 16px; }
+label { font-size: .85rem; font-weight: 600; }
+select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 32px 10px 10px;
+  border: 1px solid #8797a4;
+  border-radius: 2px;
+  background: white;
+  color: #242a30;
+  font-size: .85rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23242a30' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+}
+.presets { display: flex; flex-wrap: wrap; gap: 10px; }
+button { padding: 7px 12px; font-size: .82rem; border: 1px solid #a8b2ba; border-radius: 2px; background: #f5f6f7; color: #242a30; cursor: pointer; }
+button:hover { background: #e7edf1; }
+.readout { font-size: .9rem; border-left: 3px solid #a5b4bf; padding: 2px 0 2px 18px; }
+.readout p:last-child { margin-bottom: 0; }
+.warning { color: #88421e; }
+details { margin: 22px 0; }
+summary { cursor: pointer; font-size: .9rem; padding: 6px 0; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th { font-weight: 600; }
+thead { background: #f0f2f4; }
+th:first-child, td:first-child { text-align: left; }
+caption { text-align: left; color: var(--muted); padding: 16px 0 10px; }
+footer { padding-top: 40px !important; padding-bottom: 60px !important; font-size: .88rem; color: var(--muted); }
+footer h2 { font-size: 1.15rem; color: #242a30; }
+footer li { margin-bottom: 10px; }
+noscript { display: block; margin-top: 30px !important; }
+
+@media (max-width: 700px) {
+  .wrap { padding: 0 18px; }
+  header { padding-top: 30px !important; }
+  h1 { font-size: 2.1rem; }
+  h2 { font-size: 1.35rem; }
+  .intro { font-size: 1.05rem; }
+  .controls { grid-template-columns: 1fr; }
+  section { padding-top: 32px; }
+  .chart-scroll { border-bottom: 1px solid #d3d8dc; padding-bottom: 12px; }
+  figure::after { content: "Pots desplaçar el gràfic horitzontalment per veure’l complet."; display: block; font-size: .85rem; color: #505b65; margin-top: 10px; }
+}
+
+@media print {
+  .skip, nav, .controls, .presets { display: none; }
+  .wrap { max-width: none; padding: 0; }
+  header { padding-top: 0 !important; }
+  h1 { font-size: 2rem; }
+  section { padding: 24px 0; }
+  h2, figcaption { break-after: avoid; }
+  figure { break-inside: avoid; }
+  .chart-scroll { overflow: visible; }
+  .chart-scroll svg { min-width: 0; width: 100%; }
+  svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}</style>
+</head>
+<body>
+  <a class="skip" href="#historia">Salta al contingut</a>
+
+  <header id="inici" class="wrap">
+    <p class="assignment">PAC3. Visualització de dades</p>
+    <h1>L’antelació de les reserves i les cancel·lacions</h1>
+    <p class="intro">
+      En dos hotels de Portugal, les reserves fetes entre sis mesos i un any abans
+      de l’arribada es cancel·len més sovint que les fetes durant l’última setmana.
+      La diferència és gran, però canvia segons el perfil de la reserva.
+    </p>
+    <p class="source-note">119.390 reserves amb arribada prevista entre juliol de 2015 i agost de 2017.</p>
+    <nav aria-label="Apartats de la visualització">
+      <a href="#hotels">Els dos hotels</a>
+      <a href="#patro">Antelació</a>
+      <a href="#contrasta">Filtres</a>
+      <a href="#duplicats">Files idèntiques</a>
+      <a href="#conclusio">Conclusions</a>
+    </nav>
+  </header>
+
+  <noscript class="wrap">
+    Cal activar JavaScript per veure els gràfics i utilitzar els filtres.
+    També pots consultar l’<a href="PAC3_analisi_i_disseny.html">informe amb les taules i els gràfics estàtics</a>.
+  </noscript>
+
+  <main id="historia" class="wrap">
+    <section id="hotels">
+      <h2>Lisboa té una taxa de cancel·lació més alta</h2>
+      <p>
+        En tot el conjunt es cancel·la el <strong id="global-rate">37,0 %</strong>
+        de les reserves: 44.224 de 119.390. La taxa és del 41,7 % a l’hotel de
+        Lisboa i del 27,8 % al de l’Algarve.
+      </p>
+      <p>
+        Les dades corresponen a un hotel de cada zona. Aquesta comparació descriu
+        aquests dos establiments; les diferències entre les seves reserves
+        s’examinen als apartats següents.
+      </p>
+      <figure>
+        <figcaption>Volum i cancel·lació dels dos hotels</figcaption>
+        <p class="chart-note">En aquest marimekko, l’amplada representa el nombre de reserves de cada hotel i l’altura de la part fosca, la proporció cancel·lada.</p>
+        <div class="legend outcome-legend"><span><i class="canceled"></i>Cancel·lades</span><span><i class="kept"></i>No cancel·lades</span></div>
+        <div id="hotel-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Marimekko de reserves i cancel·lacions per hotel"></div>
+      </figure>
+      <details><summary>Dades del marimekko</summary><div id="hotel-table" class="tablewrap"></div></details>
+      <p class="note">
+        L’indicador de cancel·lació inclou 1.207 no presentacions. Cada registre
+        correspon a una reserva; una mateixa persona pot tenir-ne més d’una.
+      </p>
+    </section>
+
+    <section id="patro">
+      <h2>Les reserves amb més antelació es cancel·len més sovint</h2>
+      <p>
+        Amb 0–7 dies d’antelació, la taxa és del <strong>9,6 %</strong>.
+        Amb 181–365 dies arriba al <strong>55,5 %</strong>. Són 45,8 punts
+        percentuals de diferència. L’increment també s’observa quan es mira cada
+        hotel per separat.
+      </p>
+      <figure>
+        <figcaption>Distribució de l’antelació segons el resultat de la reserva</figcaption>
+        <p class="chart-note">Cada violí mostra una distribució. L’amplada indica on es concentren les reserves; el punt és la mediana i el segment interior va del percentil 25 al 75.</p>
+        <div class="legend outcome-legend"><span><i class="canceled"></i>Cancel·lades</span><span><i class="kept"></i>No cancel·lades</span></div>
+        <div id="lead-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Violins de l’antelació per hotel i estat de cancel·lació"></div>
+        <p class="note">Els violins comparteixen l’eix de dies i tenen la mateixa amplada màxima, normalitzada per grup. L’àrea no representa el volum; el recompte s’indica a cada fila. Es retallen al rang observat de cada grup. Aquesta distribució descriu l’antelació dins de cada estat; el mapa de calor següent mostra la taxa de cancel·lació dins de cada franja.</p>
+      </figure>
+      <details><summary>Quartils i nombre de reserves</summary><div id="lead-table" class="tablewrap"></div></details>
+      <p>
+        L’antelació compta els dies entre la introducció de la reserva al sistema
+        de l’hotel i l’arribada prevista. La relació observada pot estar vinculada
+        a altres característiques de les reserves, com el segment comercial o el
+        dipòsit registrat.
+      </p>
+    </section>
+
+    <section id="contrasta">
+      <h2>El dipòsit i el segment introdueixen diferències</h2>
+      <p>
+        Entre les reserves sense dipòsit, la taxa creix fins als 181–365 dies,
+        però baixa al <strong>20,6 %</strong> quan se superen els 365 dies.
+        Per tant, l’augment que es veu en el conjunt no es repeteix en totes les
+        categories.
+      </p>
+      <p>Els filtres permeten comparar els hotels dins d’un mateix perfil. Prem «Veure reserves sense dipòsit» per comprovar la baixada de l’última franja. El mapa de calor i el diagrama al·luvial s’actualitzen conjuntament.</p>
+
+      <div class="controls">
+        <label for="hotel">Hotel
+          <select id="hotel">
+            <option value="all">Tots dos hotels</option>
+            <option value="City Hotel">Lisboa (City Hotel)</option>
+            <option value="Resort Hotel">Algarve (Resort Hotel)</option>
+          </select>
+        </label>
+        <label for="deposit">Dipòsit registrat
+          <select id="deposit">
+            <option value="all">Totes les categories</option>
+            <option value="No Deposit">Sense dipòsit (No Deposit)</option>
+            <option value="Non Refund">Non Refund</option>
+            <option value="Refundable">Refundable</option>
+          </select>
+        </label>
+        <label for="segment">Segment comercial
+          <select id="segment">
+            <option value="all">Tots els segments</option>
+          </select>
+        </label>
+      </div>
+      <div class="presets" aria-label="Seleccions d’exemple">
+        <button id="preset-no" type="button">Veure reserves sense dipòsit</button>
+        <button id="preset-online" type="button">Veure Online TA</button>
+        <button id="reset" type="button">Treure els filtres</button>
+      </div>
+
+      <figure>
+        <figcaption>Mapa de calor de les taxes de cancel·lació</figcaption>
+        <p id="profile" class="chart-note"></p>
+        <p class="chart-note">El color representa la taxa, sempre entre 0 i 100 %. Cada cel·la indica també el nombre de reserves. El contorn discontinu marca n &lt; 100.</p>
+        <div id="explore-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Mapa de calor del perfil seleccionat"></div>
+      </figure>
+      <div id="readout" class="readout" role="status" aria-live="polite" aria-atomic="true"></div>
+      <details>
+        <summary>Taula de dades del perfil seleccionat</summary>
+        <div id="profile-table" class="tablewrap"></div>
+      </details>
+      <figure>
+        <figcaption>Com es reparteixen aquestes reserves?</figcaption>
+        <p class="chart-note">El diagrama al·luvial relaciona l’antelació, el dipòsit i el resultat de les mateixes reserves. El gruix de cada banda és proporcional al recompte. Utilitza els mateixos filtres que el mapa de calor.</p>
+        <div class="legend outcome-legend"><span><i class="canceled"></i>Cancel·lades</span><span><i class="kept"></i>No cancel·lades</span></div>
+        <div id="flow-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Diagrama al·luvial del perfil seleccionat"></div>
+        <p class="note">La lectura és de categories relacionades, no d’una evolució temporal. Una banda representa un grup de reserves, no un moviment de clients entre estats. Les categories petites conserven el seu gruix real.</p>
+      </figure>
+      <details><summary>Recomptes de les bandes</summary><div id="flow-table" class="tablewrap"></div></details>
+      <p class="note">
+        La categoria Non Refund té un 99,4 % de cancel·lacions en el conjunt
+        complet. Segons l’article original, aquest camp es calcula a partir dels
+        pagaments registrats abans de l’arribada o la cancel·lació. Per interpretar
+        aquesta xifra caldria conèixer millor la gestió dels pagaments i de les
+        reserves dels hotels. Refundable només té 162 casos.
+      </p>
+      <p class="note">TA significa agència de viatges i TO, operador turístic.</p>
+    </section>
+
+    <section id="duplicats">
+      <h2>Les files idèntiques afecten els percentatges</h2>
+      <p>
+        El fitxer conté 31.994 files idèntiques addicionals. Com que no hi ha
+        identificadors de reserva, no es pot saber si són duplicats erronis o
+        reserves diferents amb els mateixos atributs. Per això es mantenen en
+        l’anàlisi principal i es calcula també què passa si s’eliminen.
+      </p>
+      <p>
+        En aquesta segona versió, la taxa de 181–365 dies passa del
+        <strong>55,5 % al 39,7 %</strong>. Encara és superior a la de 0–7 dies,
+        però la diferència és més petita.
+      </p>
+      <figure>
+        <figcaption>Canvi de taxa segons el criteri sobre les files</figcaption>
+        <p class="chart-note">Cada parella de punts correspon a la mateixa franja d’antelació. El segment representa la diferència entre els dos càlculs; no és un interval de confiança.</p>
+        <div class="legend">
+          <span><i class="original"></i>Totes les files</span>
+          <span><i class="dedup"></i>Sense files idèntiques</span>
+        </div>
+        <div id="sensitivity-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Punts aparellats per comparar els criteris sobre les files"></div>
+      </figure>
+      <details>
+        <summary>Taula de dades de la comparació</summary>
+        <div id="sensitivity-table" class="tablewrap"></div>
+      </details>
+      <p class="note">
+        Els filtres del guió docent per estudiar l’ADR deixen 117.395 registres
+        i canvien poc les taxes d’antelació. Aquests filtres no s’apliquen als
+        resultats principals de cancel·lació, que utilitzen totes les reserves.
+      </p>
+    </section>
+
+    <section id="conclusio">
+      <h2>Què es pot concloure?</h2>
+      <p>
+        En aquests dos hotels, les reserves de 181–365 dies d’antelació es
+        cancel·len més sovint que les de 0–7 dies. La diferència es manté amb
+        els criteris de neteja comparats, tot i que els percentatges canvien.
+      </p>
+      <p>
+        Per fer seguiment de les reserves, convé mirar aquesta taxa per hotel,
+        dipòsit i segment. Per exemple, dins d’Online TA i amb 181–365 dies
+        d’antelació, l’Algarve supera Lisboa. És l’ordre contrari al que es veu
+        en la comparació global.
+      </p>
+      <p>
+        Els resultats descriuen reserves històriques de dos establiments.
+        Abans de fer canvis comercials, caldria contrastar-los amb dades recents
+        i amb les condicions contractuals de cada hotel. L’anàlisi no permet
+        atribuir les cancel·lacions a una causa concreta ni estimar ingressos
+        perduts o ocupació.
+      </p>
+    </section>
+  </main>
+
+  <footer id="fonts" class="wrap">
+    <h2>Font i mètode</h2>
+    <p>
+      Antonio, de Almeida i Nunes (2019),
+      <a href="https://doi.org/10.1016/j.dib.2018.11.126">Hotel booking demand datasets</a>.
+      S’ha utilitzat el CSV facilitat amb l’activitat. Els càlculs s’han fet en R.
+    </p>
+    <p>
+      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi i memòria de disseny</a><br>
+      <a href="data/cub_narrativa.csv" download>Descarregar la taula agregada dels gràfics</a>
+    </p>
+    <details>
+      <summary>Notes sobre els càlculs</summary>
+      <ul>
+        <li>La taxa divideix les reserves amb <code>is_canceled = 1</code> pel total del grup. Inclou els estats Canceled i No-Show.</li>
+        <li>L’anàlisi principal utilitza les 119.390 files originals. L’hotel, l’antelació i l’indicador de cancel·lació no tenen valors absents.</li>
+        <li>Les franges d’antelació tenen amplades diferents. Es representen com a categories ordenades.</li>
+        <li>Els violins es calculen amb densitats de nucli gaussià, una amplada de banda comuna i reflexió al límit de zero dies. Els quartils es calculen sobre les dades originals, sense suavitzar.</li>
+        <li>El marimekko i el diagrama al·luvial utilitzen recomptes. El mapa de calor i els punts aparellats utilitzen taxes. L’amplada dels violins representa densitat, no volum.</li>
+        <li>Els filtres recalculen el total i les cancel·lacions de cada grup. S’avisa quan n és inferior a 100 i s’indica quan no hi ha dades.</li>
+        <li>Alguns atributs de les reserves poden haver canviat durant la seva gestió. L’article original explica aquest procés.</li>
+        <li>La comparació sense files idèntiques conserva la primera fila de cada combinació de les 32 columnes originals.</li>
+        <li>La cobertura temporal va de l’1 de juliol de 2015 al 31 d’agost de 2017. Només el 2016 és un any complet.</li>
+      </ul>
+    </details>
+  </footer>
+
+  <script id="dataset" type="application/json">{
+  "n": 119390,
+  "canceled": 44224,
+  "rate": 0.3704162827708,
+  "dates": ["2015-07-01", "2017-08-31"],
+  "duplicates": 31994,
+  "hotel": [
+    {
+      "hotel": "City Hotel",
+      "n": 79330,
+      "canceled": 33102,
+      "rate": 0.4172696331779
+    },
+    {
+      "hotel": "Resort Hotel",
+      "n": 40060,
+      "canceled": 11122,
+      "rate": 0.2776335496755
+    }
+  ],
+  "lead": [
+    {
+      "lead_band": "0–7",
+      "n": 19746,
+      "canceled": 1902,
+      "rate": 0.09632330598602
+    },
+    {
+      "lead_band": "8–30",
+      "n": 18960,
+      "canceled": 5283,
+      "rate": 0.2786392405063
+    },
+    {
+      "lead_band": "31–90",
+      "n": 29553,
+      "canceled": 11141,
+      "rate": 0.3769837241566
+    },
+    {
+      "lead_band": "91–180",
+      "n": 26439,
+      "canceled": 11821,
+      "rate": 0.4471046560006
+    },
+    {
+      "lead_band": "181–365",
+      "n": 21544,
+      "canceled": 11947,
+      "rate": 0.5545395469736
+    },
+    {
+      "lead_band": ">365",
+      "n": 3148,
+      "canceled": 2130,
+      "rate": 0.6766200762389
+    }
+  ],
+  "deposit": [
+    {
+      "deposit_type": "No Deposit",
+      "n": 104641,
+      "canceled": 29694,
+      "rate": 0.2837702239084
+    },
+    {
+      "deposit_type": "Non Refund",
+      "n": 14587,
+      "canceled": 14494,
+      "rate": 0.9936244601357
+    },
+    {
+      "deposit_type": "Refundable",
+      "n": 162,
+      "canceled": 36,
+      "rate": 0.2222222222222
+    }
+  ],
+  "cube": [
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Aviation",
+      "n": 191,
+      "canceled": 39,
+      "rate": 0.2041884816754
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Aviation",
+      "n": 46,
+      "canceled": 13,
+      "rate": 0.2826086956522
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 410,
+      "canceled": 48,
+      "rate": 0.1170731707317
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 100,
+      "canceled": 10,
+      "rate": 0.1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 82,
+      "canceled": 10,
+      "rate": 0.1219512195122
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 63,
+      "canceled": 11,
+      "rate": 0.1746031746032
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 38,
+      "canceled": 6,
+      "rate": 0.1578947368421
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 28,
+      "canceled": 8,
+      "rate": 0.2857142857143
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 9,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 9,
+      "canceled": 4,
+      "rate": 0.4444444444444
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 2,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Complementary",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 1354,
+      "canceled": 110,
+      "rate": 0.08124076809453
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 1345,
+      "canceled": 96,
+      "rate": 0.07137546468401
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 815,
+      "canceled": 106,
+      "rate": 0.1300613496933
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 501,
+      "canceled": 84,
+      "rate": 0.1676646706587
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 340,
+      "canceled": 55,
+      "rate": 0.1617647058824
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 391,
+      "canceled": 148,
+      "rate": 0.3785166240409
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 153,
+      "canceled": 72,
+      "rate": 0.4705882352941
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 32,
+      "canceled": 5,
+      "rate": 0.15625
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 11,
+      "canceled": 3,
+      "rate": 0.2727272727273
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Corporate",
+      "n": 15,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 32,
+      "canceled": 28,
+      "rate": 0.875
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 11,
+      "canceled": 5,
+      "rate": 0.4545454545455
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 34,
+      "canceled": 33,
+      "rate": 0.9705882352941
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 14,
+      "canceled": 13,
+      "rate": 0.9285714285714
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 145,
+      "canceled": 141,
+      "rate": 0.9724137931034
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 77,
+      "canceled": 72,
+      "rate": 0.9350649350649
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Corporate",
+      "n": 21,
+      "canceled": 20,
+      "rate": 0.952380952381
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Refundable",
+      "market_segment": "Corporate",
+      "n": 3,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Refundable",
+      "market_segment": "Corporate",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 2289,
+      "canceled": 248,
+      "rate": 0.1083442551332
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 2964,
+      "canceled": 171,
+      "rate": 0.05769230769231
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 1194,
+      "canceled": 244,
+      "rate": 0.2043551088777
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 1096,
+      "canceled": 196,
+      "rate": 0.1788321167883
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 1230,
+      "canceled": 273,
+      "rate": 0.2219512195122
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 1144,
+      "canceled": 217,
+      "rate": 0.1896853146853
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 997,
+      "canceled": 184,
+      "rate": 0.1845536609829
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 811,
+      "canceled": 158,
+      "rate": 0.1948212083847
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 363,
+      "canceled": 89,
+      "rate": 0.2451790633609
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 488,
+      "canceled": 133,
+      "rate": 0.2725409836066
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Direct",
+      "n": 4,
+      "canceled": 2,
+      "rate": 0.5
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Direct",
+      "n": 2,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Direct",
+      "n": 6,
+      "canceled": 6,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Direct",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Direct",
+      "n": 10,
+      "canceled": 10,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Refundable",
+      "market_segment": "Direct",
+      "n": 3,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Refundable",
+      "market_segment": "Direct",
+      "n": 2,
+      "canceled": 1,
+      "rate": 0.5
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Refundable",
+      "market_segment": "Direct",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 360,
+      "canceled": 49,
+      "rate": 0.1361111111111
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 280,
+      "canceled": 33,
+      "rate": 0.1178571428571
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 815,
+      "canceled": 195,
+      "rate": 0.239263803681
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 490,
+      "canceled": 124,
+      "rate": 0.2530612244898
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 1738,
+      "canceled": 398,
+      "rate": 0.228998849252
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 769,
+      "canceled": 227,
+      "rate": 0.295188556567
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 1306,
+      "canceled": 350,
+      "rate": 0.2679938744257
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 771,
+      "canceled": 184,
+      "rate": 0.2386511024643
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 1814,
+      "canceled": 936,
+      "rate": 0.51598676957
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 1642,
+      "canceled": 372,
+      "rate": 0.2265529841657
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 281,
+      "canceled": 39,
+      "rate": 0.1387900355872
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Groups",
+      "n": 243,
+      "canceled": 67,
+      "rate": 0.2757201646091
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 27,
+      "canceled": 26,
+      "rate": 0.962962962963
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 12,
+      "canceled": 8,
+      "rate": 0.6666666666667
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 212,
+      "canceled": 211,
+      "rate": 0.9952830188679
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 18,
+      "canceled": 5,
+      "rate": 0.2777777777778
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 1246,
+      "canceled": 1245,
+      "rate": 0.9991974317817
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 196,
+      "canceled": 196,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 1777,
+      "canceled": 1777,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 611,
+      "canceled": 573,
+      "rate": 0.9378068739771
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 2932,
+      "canceled": 2931,
+      "rate": 0.9996589358799
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 558,
+      "canceled": 555,
+      "rate": 0.994623655914
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 1466,
+      "canceled": 1466,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Groups",
+      "n": 117,
+      "canceled": 117,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 22,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 84,
+      "canceled": 11,
+      "rate": 0.1309523809524
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 19,
+      "canceled": 1,
+      "rate": 0.05263157894737
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "Refundable",
+      "market_segment": "Groups",
+      "n": 3,
+      "canceled": 1,
+      "rate": 0.3333333333333
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 1150,
+      "canceled": 180,
+      "rate": 0.1565217391304
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 859,
+      "canceled": 45,
+      "rate": 0.05238649592549
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 1462,
+      "canceled": 211,
+      "rate": 0.1443228454172
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 951,
+      "canceled": 114,
+      "rate": 0.1198738170347
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 3479,
+      "canceled": 706,
+      "rate": 0.2029318769761
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 1528,
+      "canceled": 178,
+      "rate": 0.1164921465969
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 2886,
+      "canceled": 639,
+      "rate": 0.2214137214137
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 2053,
+      "canceled": 275,
+      "rate": 0.1339503166098
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 2247,
+      "canceled": 454,
+      "rate": 0.2020471740098
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 1860,
+      "canceled": 363,
+      "rate": 0.1951612903226
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 666,
+      "canceled": 129,
+      "rate": 0.1936936936937
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Offline TA/TO",
+      "n": 68,
+      "canceled": 12,
+      "rate": 0.1764705882353
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 9,
+      "canceled": 9,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 207,
+      "canceled": 207,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 806,
+      "canceled": 806,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 13,
+      "canceled": 13,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 1584,
+      "canceled": 1584,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 17,
+      "canceled": 16,
+      "rate": 0.9411764705882
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 1967,
+      "canceled": 1966,
+      "rate": 0.9994916115913
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 121,
+      "canceled": 120,
+      "rate": 0.9917355371901
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Offline TA/TO",
+      "n": 282,
+      "canceled": 282,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Refundable",
+      "market_segment": "Offline TA/TO",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Refundable",
+      "market_segment": "Offline TA/TO",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Refundable",
+      "market_segment": "Offline TA/TO",
+      "n": 2,
+      "canceled": 2,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 4970,
+      "canceled": 569,
+      "rate": 0.1144869215292
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 3345,
+      "canceled": 198,
+      "rate": 0.05919282511211
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 7677,
+      "canceled": 2641,
+      "rate": 0.3440145890322
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 3246,
+      "canceled": 853,
+      "rate": 0.2627849661121
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 11769,
+      "canceled": 4668,
+      "rate": 0.3966352281417
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 4685,
+      "canceled": 1852,
+      "rate": 0.3953041622199
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 9417,
+      "canceled": 4052,
+      "rate": 0.4302856536052
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 3816,
+      "canceled": 1837,
+      "rate": 0.481394129979
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 4870,
+      "canceled": 2519,
+      "rate": 0.5172484599589
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 2592,
+      "canceled": 1465,
+      "rate": 0.565200617284
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 7,
+      "canceled": 6,
+      "rate": 0.8571428571429
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": ">365",
+      "deposit_type": "No Deposit",
+      "market_segment": "Online TA",
+      "n": 9,
+      "canceled": 8,
+      "rate": 0.8888888888889
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 10,
+      "canceled": 10,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 18,
+      "canceled": 17,
+      "rate": 0.9444444444444
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 0,
+      "rate": 0
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 10,
+      "canceled": 10,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 14,
+      "canceled": 13,
+      "rate": 0.9285714285714
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Non Refund",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 2,
+      "canceled": 2,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "8–30",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "31–90",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 2,
+      "canceled": 2,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 5,
+      "canceled": 5,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "91–180",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 2,
+      "canceled": 2,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 3,
+      "canceled": 3,
+      "rate": 1
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "deposit_type": "Refundable",
+      "market_segment": "Online TA",
+      "n": 1,
+      "canceled": 1,
+      "rate": 1
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "deposit_type": "No Deposit",
+      "market_segment": "Undefined",
+      "n": 2,
+      "canceled": 2,
+      "rate": 1
+    }
+  ],
+  "sensitivity": [
+    {
+      "lead_band": "0–7",
+      "n": 19746,
+      "canceled": 1902,
+      "rate": 0.09632330598602,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": "8–30",
+      "n": 18960,
+      "canceled": 5283,
+      "rate": 0.2786392405063,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": "31–90",
+      "n": 29553,
+      "canceled": 11141,
+      "rate": 0.3769837241566,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": "91–180",
+      "n": 26439,
+      "canceled": 11821,
+      "rate": 0.4471046560006,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": "181–365",
+      "n": 21544,
+      "canceled": 11947,
+      "rate": 0.5545395469736,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": ">365",
+      "n": 3148,
+      "canceled": 2130,
+      "rate": 0.6766200762389,
+      "cohort": "Original"
+    },
+    {
+      "lead_band": "0–7",
+      "n": 18601,
+      "canceled": 1803,
+      "rate": 0.09693027256599,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": "8–30",
+      "n": 18647,
+      "canceled": 5248,
+      "rate": 0.2814393736258,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": "31–90",
+      "n": 29292,
+      "canceled": 11111,
+      "rate": 0.3793185852793,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": "91–180",
+      "n": 26304,
+      "canceled": 11802,
+      "rate": 0.4486770072993,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": "181–365",
+      "n": 21422,
+      "canceled": 11918,
+      "rate": 0.5563439454766,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": ">365",
+      "n": 3129,
+      "canceled": 2127,
+      "rate": 0.679769894535,
+      "cohort": "Neteja docent"
+    },
+    {
+      "lead_band": "0–7",
+      "n": 18304,
+      "canceled": 1543,
+      "rate": 0.08429851398601,
+      "cohort": "Sense files idèntiques"
+    },
+    {
+      "lead_band": "8–30",
+      "n": 16340,
+      "canceled": 4145,
+      "rate": 0.2536719706242,
+      "cohort": "Sense files idèntiques"
+    },
+    {
+      "lead_band": "31–90",
+      "n": 22744,
+      "canceled": 7280,
+      "rate": 0.3200844178684,
+      "cohort": "Sense files idèntiques"
+    },
+    {
+      "lead_band": "91–180",
+      "n": 18243,
+      "canceled": 6382,
+      "rate": 0.3498328125856,
+      "cohort": "Sense files idèntiques"
+    },
+    {
+      "lead_band": "181–365",
+      "n": 11200,
+      "canceled": 4444,
+      "rate": 0.3967857142857,
+      "cohort": "Sense files idèntiques"
+    },
+    {
+      "lead_band": ">365",
+      "n": 565,
+      "canceled": 231,
+      "rate": 0.4088495575221,
+      "cohort": "Sense files idèntiques"
+    }
+  ],
+  "cleaning": [
+    {
+      "pas": "Original",
+      "n": 119390,
+      "exclos_en_el_pas": 0
+    },
+    {
+      "pas": "Adults <5",
+      "n": 119374,
+      "exclos_en_el_pas": 16
+    },
+    {
+      "pas": "Infants i nadons <5",
+      "n": 119371,
+      "exclos_en_el_pas": 3
+    },
+    {
+      "pas": "0 < ADR <1000",
+      "n": 117426,
+      "exclos_en_el_pas": 1945
+    },
+    {
+      "pas": "Nits i persones >0",
+      "n": 117395,
+      "exclos_en_el_pas": 31
+    }
+  ],
+  "adr": [
+    {
+      "n": 78089,
+      "mean": 106.882782722278,
+      "median": 100,
+      "q25": 80,
+      "q75": 126,
+      "hotel": "City Hotel"
+    },
+    {
+      "n": 39306,
+      "mean": 96.770456927696,
+      "median": 76.8,
+      "q25": 52,
+      "q75": 126.4,
+      "hotel": "Resort Hotel"
+    }
+  ],
+  "adr_fits": [
+    {
+      "distribucio": "weibull",
+      "AIC": 1223717.3491138078,
+      "BIC": 1223736.6957129999
+    },
+    {
+      "distribucio": "gamma",
+      "AIC": 1214197.0564975634,
+      "BIC": 1214216.4030967555
+    },
+    {
+      "distribucio": "lognormal",
+      "AIC": 1219201.1881637035,
+      "BIC": 1219220.5347628957
+    }
+  ],
+  "adr_auc": 0.6331705625325,
+  "adr_wilcox_p": 0,
+  "lead_distributions": [
+    {
+      "hotel": "Resort Hotel",
+      "canceled": 0,
+      "n": 28938,
+      "min": 0,
+      "max": 737,
+      "q25": 5,
+      "median": 38,
+      "q75": 131,
+      "x": [0, 1.565557729941, 3.131115459883, 4.696673189824, 6.262230919765, 7.827788649706, 9.393346379648, 10.958904109589, 12.52446183953, 14.090019569472, 15.655577299413, 17.221135029354, 18.786692759295, 20.352250489237, 21.917808219178, 23.483365949119, 25.048923679061, 26.614481409002, 28.180039138943, 29.745596868885, 31.311154598826, 32.876712328767, 34.442270058708, 36.00782778865, 37.573385518591, 39.138943248532, 40.704500978474, 42.270058708415, 43.835616438356, 45.401174168297, 46.966731898239, 48.53228962818, 50.097847358121, 51.663405088063, 53.228962818004, 54.794520547945, 56.360078277886, 57.925636007828, 59.491193737769, 61.05675146771, 62.622309197652, 64.187866927593, 65.753424657534, 67.318982387476, 68.884540117417, 70.450097847358, 72.015655577299, 73.581213307241, 75.146771037182, 76.712328767123, 78.277886497065, 79.843444227006, 81.409001956947, 82.974559686888, 84.54011741683, 86.105675146771, 87.671232876712, 89.236790606654, 90.802348336595, 92.367906066536, 93.933463796477, 95.499021526419, 97.06457925636, 98.630136986301, 100.195694716243, 101.761252446184, 103.326810176125, 104.892367906067, 106.457925636008, 108.023483365949, 109.58904109589, 111.154598825832, 112.720156555773, 114.285714285714, 115.851272015656, 117.416829745597, 118.982387475538, 120.547945205479, 122.113502935421, 123.679060665362, 125.244618395303, 126.810176125245, 128.375733855186, 129.941291585127, 131.506849315068, 133.07240704501, 134.637964774951, 136.203522504892, 137.769080234834, 139.334637964775, 140.900195694716, 142.465753424658, 144.031311154599, 145.59686888454, 147.162426614481, 148.727984344423, 150.293542074364, 151.859099804305, 153.424657534247, 154.990215264188, 156.555772994129, 158.12133072407, 159.686888454012, 161.252446183953, 162.818003913894, 164.383561643836, 165.949119373777, 167.514677103718, 169.080234833659, 170.645792563601, 172.211350293542, 173.776908023483, 175.342465753425, 176.908023483366, 178.473581213307, 180.039138943249, 181.60469667319, 183.170254403131, 184.735812133072, 186.301369863014, 187.866927592955, 189.432485322896, 190.998043052838, 192.563600782779, 194.12915851272, 195.694716242661, 197.260273972603, 198.825831702544, 200.391389432485, 201.956947162427, 203.522504892368, 205.088062622309, 206.65362035225, 208.219178082192, 209.784735812133, 211.350293542074, 212.915851272016, 214.481409001957, 216.046966731898, 217.61252446184, 219.178082191781, 220.743639921722, 222.309197651663, 223.874755381605, 225.440313111546, 227.005870841487, 228.571428571429, 230.13698630137, 231.702544031311, 233.268101761252, 234.833659491194, 236.399217221135, 237.964774951076, 239.530332681018, 241.095890410959, 242.6614481409, 244.227005870841, 245.792563600783, 247.358121330724, 248.923679060665, 250.489236790607, 252.054794520548, 253.620352250489, 255.185909980431, 256.751467710372, 258.317025440313, 259.882583170254, 261.448140900196, 263.013698630137, 264.579256360078, 266.14481409002, 267.710371819961, 269.275929549902, 270.841487279843, 272.407045009785, 273.972602739726, 275.538160469667, 277.103718199609, 278.66927592955, 280.234833659491, 281.800391389432, 283.365949119374, 284.931506849315, 286.497064579256, 288.062622309198, 289.628180039139, 291.19373776908, 292.759295499022, 294.324853228963, 295.890410958904, 297.455968688845, 299.021526418787, 300.587084148728, 302.152641878669, 303.718199608611, 305.283757338552, 306.849315068493, 308.414872798434, 309.980430528376, 311.545988258317, 313.111545988258, 314.6771037182, 316.242661448141, 317.808219178082, 319.373776908023, 320.939334637965, 322.504892367906, 324.070450097847, 325.636007827789, 327.20156555773, 328.767123287671, 330.332681017613, 331.898238747554, 333.463796477495, 335.029354207436, 336.594911937378, 338.160469667319, 339.72602739726, 341.291585127202, 342.857142857143, 344.422700587084, 345.988258317025, 347.553816046967, 349.119373776908, 350.684931506849, 352.250489236791, 353.816046966732, 355.381604696673, 356.947162426614, 358.512720156556, 360.078277886497, 361.643835616438, 363.20939334638, 364.774951076321, 366.340508806262, 367.906066536204, 369.471624266145, 371.037181996086, 372.602739726027, 374.168297455969, 375.73385518591, 377.299412915851, 378.864970645793, 380.430528375734, 381.996086105675, 383.561643835616, 385.127201565558, 386.692759295499, 388.25831702544, 389.823874755382, 391.389432485323, 392.954990215264, 394.520547945205, 396.086105675147, 397.651663405088, 399.217221135029, 400.782778864971, 402.348336594912, 403.913894324853, 405.479452054794, 407.045009784736, 408.610567514677, 410.176125244618, 411.74168297456, 413.307240704501, 414.872798434442, 416.438356164384, 418.003913894325, 419.569471624266, 421.135029354207, 422.700587084149, 424.26614481409, 425.831702544031, 427.397260273973, 428.962818003914, 430.528375733855, 432.093933463796, 433.659491193738, 435.225048923679, 436.79060665362, 438.356164383562, 439.921722113503, 441.487279843444, 443.052837573385, 444.618395303327, 446.183953033268, 447.749510763209, 449.315068493151, 450.880626223092, 452.446183953033, 454.011741682975, 455.577299412916, 457.142857142857, 458.708414872798, 460.27397260274, 461.839530332681, 463.405088062622, 464.970645792564, 466.536203522505, 468.101761252446, 469.667318982387, 471.232876712329, 472.79843444227, 474.363992172211, 475.929549902153, 477.495107632094, 479.060665362035, 480.626223091976, 482.191780821918, 483.757338551859, 485.3228962818, 486.888454011742, 488.454011741683, 490.019569471624, 491.585127201566, 493.150684931507, 494.716242661448, 496.281800391389, 497.847358121331, 499.412915851272, 500.978473581213, 502.544031311155, 504.109589041096, 505.675146771037, 507.240704500978, 508.80626223092, 510.371819960861, 511.937377690802, 513.502935420744, 515.068493150685, 516.634050880626, 518.199608610567, 519.765166340509, 521.33072407045, 522.896281800391, 524.461839530333, 526.027397260274, 527.592954990215, 529.158512720157, 530.724070450098, 532.289628180039, 533.85518590998, 535.420743639922, 536.986301369863, 538.551859099804, 540.117416829746, 541.682974559687, 543.248532289628, 544.814090019569, 546.379647749511, 547.945205479452, 549.510763209393, 551.076320939335, 552.641878669276, 554.207436399217, 555.772994129159, 557.3385518591, 558.904109589041, 560.469667318982, 562.035225048924, 563.600782778865, 565.166340508806, 566.731898238747, 568.297455968689, 569.86301369863, 571.428571428571, 572.994129158513, 574.559686888454, 576.125244618395, 577.690802348337, 579.256360078278, 580.821917808219, 582.38747553816, 583.953033268102, 585.518590998043, 587.084148727984, 588.649706457926, 590.215264187867, 591.780821917808, 593.346379647749, 594.911937377691, 596.477495107632, 598.043052837573, 599.608610567515, 601.174168297456, 602.739726027397, 604.305283757339, 605.87084148728, 607.436399217221, 609.001956947162, 610.567514677104, 612.133072407045, 613.698630136986, 615.264187866928, 616.829745596869, 618.39530332681, 619.960861056751, 621.526418786693, 623.091976516634, 624.657534246575, 626.223091976517, 627.788649706458, 629.354207436399, 630.91976516634, 632.485322896282, 634.050880626223, 635.616438356164, 637.181996086106, 638.747553816047, 640.313111545988, 641.878669275929, 643.444227005871, 645.009784735812, 646.575342465753, 648.140900195695, 649.706457925636, 651.272015655577, 652.837573385519, 654.40313111546, 655.968688845401, 657.534246575342, 659.099804305284, 660.665362035225, 662.230919765166, 663.796477495108, 665.362035225049, 666.92759295499, 668.493150684931, 670.058708414873, 671.624266144814, 673.189823874755, 674.755381604697, 676.320939334638, 677.886497064579, 679.452054794521, 681.017612524462, 682.583170254403, 684.148727984344, 685.714285714286, 687.279843444227, 688.845401174168, 690.41095890411, 691.976516634051, 693.542074363992, 695.107632093933, 696.673189823875, 698.238747553816, 699.804305283757, 701.369863013699, 702.93542074364, 704.500978473581, 706.066536203522, 707.632093933464, 709.197651663405, 710.763209393346, 712.328767123288, 713.894324853229, 715.45988258317, 717.025440313112, 718.590998043053, 720.156555772994, 721.722113502935, 723.287671232877, 724.853228962818, 726.418786692759, 727.984344422701, 729.549902152642, 731.115459882583, 732.681017612524, 734.246575342466, 735.812133072407, 737.377690802348, 738.94324853229, 740.508806262231, 742.074363992172, 743.639921722114, 745.205479452055, 746.771037181996, 748.336594911937, 749.902152641879, 751.46771037182, 753.033268101761, 754.598825831702, 756.164383561644, 757.729941291585, 759.295499021526, 760.861056751468, 762.426614481409, 763.99217221135, 765.557729941292, 767.123287671233, 768.688845401174, 770.254403131115, 771.819960861057, 773.385518590998, 774.951076320939, 776.516634050881, 778.082191780822, 779.647749510763, 781.213307240704, 782.778864970646, 784.344422700587, 785.909980430528, 787.47553816047, 789.041095890411, 790.606653620352, 792.172211350294, 793.737769080235, 795.303326810176, 796.868884540117, 798.434442270059, 800],
+      "density": [0.02753913059249, 0.02728475780079, 0.02654361459296, 0.02536697056178, 0.02383348469293, 0.02204065527916, 0.02009465325371, 0.01810362904962, 0.01617221857045, 0.01436967046338, 0.01274208305639, 0.01131476892648, 0.01009488065618, 0.009075152773312, 0.008238083154477, 0.007559993181442, 0.007014561825439, 0.006575597859124, 0.006218972471255, 0.00592701254407, 0.005677730302488, 0.005457387943858, 0.005256768179876, 0.005069290362651, 0.004890529404347, 0.004717769445027, 0.004549611794616, 0.004385643606693, 0.004226164879219, 0.004071965984521, 0.003924145283282, 0.003784794631203, 0.003654668713708, 0.003534770062351, 0.003425917427659, 0.003328593193718, 0.003242890708561, 0.003168492625786, 0.00310468315923, 0.003050393649132, 0.003004276988466, 0.002964802853806, 0.002930376920301, 0.002899554386612, 0.002870445255019, 0.002841850311708, 0.00281279724801, 0.002782546615408, 0.002750585458292, 0.002716614090354, 0.002680529884053, 0.002642409948158, 0.002602492681331, 0.00256115684252, 0.002518891581787, 0.00247634159265, 0.002434213863069, 0.002393132863515, 0.002353686799596, 0.002316404707213, 0.002281739775826, 0.00225005666735, 0.002221620036423, 0.002196582017508, 0.002174967984175, 0.002156662108313, 0.002141477597541, 0.002129002356588, 0.002118433767919, 0.002109106623034, 0.002100340331131, 0.00209149680496, 0.002082028368328, 0.002071507113179, 0.00205963116137, 0.002046208427608, 0.002031123813809, 0.002014300331987, 0.001995580912455, 0.001974867054028, 0.001952233496978, 0.001927762952634, 0.00190172202864, 0.001874627115527, 0.001847283881117, 0.001820787098083, 0.00179647352411, 0.00177582777664, 0.001760348699521, 0.001751390697479, 0.001750484957369, 0.001758050739563, 0.001773587632682, 0.001796343060188, 0.00182506530675, 0.001858122997464, 0.001893654332332, 0.001929723802614, 0.001964464947657, 0.001996191897508, 0.00202346935026, 0.002045139322084, 0.002059781629713, 0.002067002562579, 0.002066622219044, 0.002058487080011, 0.002042678304822, 0.002019547527766, 0.001989747522436, 0.001954242283898, 0.001914284586476, 0.001871355292092, 0.001827066462019, 0.00178303829886, 0.001741043143883, 0.001702260421759, 0.001667431372581, 0.001636948470385, 0.001610853761805, 0.001588892117338, 0.001570580777911, 0.001555283550062, 0.001542280411304, 0.001530826696729, 0.001520199741526, 0.001509734138917, 0.001498752136257, 0.001486812812491, 0.00147363116377, 0.001459075691269, 0.001443173790047, 0.001426103408165, 0.001408168196224, 0.001389755838903, 0.001371282400868, 0.001353128722628, 0.001335577641645, 0.001318771497772, 0.00130268089227, 0.001286969275486, 0.001271259217543, 0.001255140951791, 0.001238248543915, 0.001220324839968, 0.001201263865387, 0.001181124297297, 0.001160113416636, 0.00113854653067, 0.001116791280873, 0.001095222393346, 0.001074192177228, 0.001053858033425, 0.001034282527463, 0.001015424694185, 0.0009971493341762, 0.0009792381799547, 0.0009614030537727, 0.0009433032592028, 0.0009245702996991, 0.0009048423796552, 0.0008838090344553, 0.0008611997012817, 0.0008369674687576, 0.0008114297754902, 0.0007850241575882, 0.0007583728573074, 0.0007322325124766, 0.0007074277038126, 0.0006847781739451, 0.0006650294334596, 0.0006487946102715, 0.0006365122409111, 0.0006284208532091, 0.0006247652256752, 0.0006252399691019, 0.00062916556172, 0.0006358426037406, 0.0006443659254574, 0.0006536482434311, 0.0006624660986069, 0.0006695315500516, 0.0006735878966643, 0.0006735219072732, 0.000668479713246, 0.0006579697289758, 0.000641593514593, 0.0006201115787393, 0.0005946460534551, 0.0005664131228145, 0.0005367681790715, 0.000507071209557, 0.0004785675898596, 0.0004522971490548, 0.000429038578026, 0.0004092902943533, 0.0003932835915813, 0.0003810200087253, 0.0003725873141205, 0.0003674050735334, 0.0003650343940579, 0.0003650930920015, 0.0003672172703406, 0.0003710792621481, 0.0003763963089217, 0.0003829294919427, 0.0003904724362946, 0.0003988299225904, 0.0004077878434344, 0.0004170778838223, 0.0004262812138306, 0.0004348461181386, 0.0004421493380203, 0.000447498176649, 0.0004501951150496, 0.0004496188043856, 0.0004453099696669, 0.000437048671052, 0.0004249098144054, 0.0004092862849441, 0.0003908732847795, 0.0003706072676183, 0.0003496719847936, 0.0003293436169297, 0.000310585566791, 0.0002941219105052, 0.0002803736691729, 0.0002694340393297, 0.0002610850559838, 0.0002548536480215, 0.0002501005556292, 0.0002461314105251, 0.0002423157775299, 0.0002381865685944, 0.0002335437088787, 0.0002286122089798, 0.0002238346118165, 0.0002197972722327, 0.0002171043985196, 0.0002162450634627, 0.0002174753574565, 0.0002207354879673, 0.0002256163805812, 0.000231382908005, 0.0002370521374711, 0.0002414270413025, 0.0002432312578597, 0.0002417495740731, 0.0002365194306344, 0.0002274504980739, 0.0002148114216437, 0.0001991721363043, 0.0001813149696364, 0.0001621304570848, 0.0001425139133028, 0.000123276637796, 0.0001050816612642, 8.850144538751e-05, 7.384044766586e-05, 6.109213941415e-05, 5.021158095491e-05, 4.107490753441e-05, 3.351204655878e-05, 2.733240232098e-05, 2.234292844112e-05, 1.835930364934e-05, 1.521172437772e-05, 1.274715113967e-05, 1.082975593863e-05, 9.36113680391e-06, 8.217380709886e-06, 7.307299194105e-06, 6.574113438991e-06, 5.979279861089e-06, 5.500631404506e-06, 5.129330844387e-06, 4.8659306474e-06, 4.716034623722e-06, 4.686169778229e-06, 4.78048875322e-06, 4.998829478231e-06, 5.345111009692e-06, 5.804231776721e-06, 6.367488665757e-06, 7.034275731476e-06, 7.811940767425e-06, 8.716714689426e-06, 9.772471031059e-06, 1.100711678436e-05, 1.24467816044e-05, 1.410835483166e-05, 1.599128193318e-05, 1.80698341163e-05, 2.028921084242e-05, 2.2529905229e-05, 2.466290548764e-05, 2.654480528715e-05, 2.803108243129e-05, 2.899224187814e-05, 2.932940065057e-05, 2.898705326466e-05, 2.79610799583e-05, 2.630068328852e-05, 2.410378969971e-05, 2.15053872569e-05, 1.86628780956e-05, 1.577520883372e-05, 1.298412716987e-05, 1.040251754507e-05, 8.10903867097e-06, 6.147462398059e-06, 4.529884913916e-06, 3.242638280753e-06, 2.253614319355e-06, 1.519792649401e-06, 9.939976470774e-07, 6.323990876949e-07, 3.970084946329e-07, 2.428017210854e-07, 1.452589920782e-07, 8.631015303578e-08, 5.339448713661e-08, 3.851288268568e-08, 3.743402595246e-08, 4.915677622539e-08, 7.568451305763e-08, 1.221323408756e-07, 1.971614528307e-07, 3.157745477274e-07, 5.024920327797e-07, 7.817870163845e-07, 1.188686077419e-06, 1.765884588115e-06, 2.562651692383e-06, 3.632206041733e-06, 5.027264283982e-06, 6.793675510116e-06, 8.962363099458e-06, 1.154017810336e-05, 1.450068989166e-05, 1.778439647278e-05, 2.125182564152e-05, 2.471472507344e-05, 2.797270494169e-05, 3.081403264612e-05, 3.30372024576e-05, 3.447335338071e-05, 3.500632192345e-05, 3.458730996104e-05, 3.324182501201e-05, 3.10676223271e-05, 2.822371513386e-05, 2.489936718781e-05, 2.135708842937e-05, 1.782136949651e-05, 1.446491949075e-05, 1.141701580328e-05, 8.759850153348e-06, 6.530726992081e-06, 4.728642574168e-06, 3.323502146854e-06, 2.26625135718e-06, 1.498450109142e-06, 9.602308237613e-07, 6.04898592223e-07, 3.722948400084e-07, 2.226031253956e-07, 1.292038072113e-07, 7.274261110218e-08, 3.969733200243e-08, 2.098495950443e-08, 1.073926684516e-08, 5.317862383823e-09, 2.546843310113e-09, 1.179248773258e-09, 5.277258492832e-10, 2.41396051313e-10, 1.076093325825e-10, 4.631240268872e-11, 1.923372327382e-11, 7.705510696496e-12, 2.977233522257e-12, 1.109266202219e-12, 3.985065498862e-13, 1.380371749208e-13, 4.61019167728e-14, 1.484636764617e-14, 4.611475183491e-15, 1.579813067504e-15, 5.136580039355e-16, 1.589959026634e-16, 4.71799936673e-17, 1.347093574619e-17, 3.712492499384e-18, 1.057650135265e-18, 4.954563042404e-19, 4.730744540335e-19, 0, 5.904018415362e-21, 8.036794138247e-20, 2.283452647499e-19, 4.397881359338e-20, 0, 0, 1.843809458866e-19, 4.037552467761e-19, 4.879107836957e-19, 3.857843295949e-19, 2.622479814613e-19, 8.367268773653e-19, 2.398850553291e-18, 4.632768242304e-18, 1.731782758048e-17, 6.022225376739e-17, 1.957261040445e-16, 6.19404551381e-16, 1.892794802725e-15, 5.566527471192e-15, 1.575863507817e-14, 4.294628263221e-14, 1.126533665375e-13, 2.844079573877e-13, 6.910735710148e-13, 1.673662192063e-12, 4.109877745234e-12, 9.746758377407e-12, 2.232884174056e-11, 4.942844871661e-11, 1.057675411987e-10, 2.188699452438e-10, 4.382371702933e-10, 8.495576480195e-10, 1.595693201747e-09, 2.90623460242e-09, 5.137155638313e-09, 8.956654078668e-09, 1.53211135113e-08, 2.537978449829e-08, 4.073369192415e-08, 6.337506869126e-08, 9.563643552996e-08, 1.400601416915e-07, 1.991748050993e-07, 2.75177066341e-07, 3.695336254905e-07, 4.825382438914e-07, 6.12879216322e-07, 7.577911256522e-07, 9.101233264419e-07, 1.06153939092e-06, 1.203015923191e-06, 1.325315060943e-06, 1.4200402231e-06, 1.480698161054e-06, 1.503616104862e-06, 1.488576249507e-06, 1.439063602785e-06, 1.362072821433e-06, 1.267478900289e-06, 1.167765228989e-06, 1.076953183209e-06, 1.005854731242e-06, 9.626712394452e-07, 9.522644434024e-07, 9.756926015862e-07, 1.030127951826e-06, 1.10915811199e-06, 1.203446073184e-06, 1.301694744731e-06, 1.39183295694e-06, 1.462311556905e-06, 1.499809381125e-06, 1.500455650441e-06, 1.462560306918e-06, 1.387991007398e-06, 1.281817028622e-06, 1.151494038372e-06, 1.005852578787e-06, 8.54038969822e-07, 7.045490760804e-07, 5.644684234183e-07, 4.389912764891e-07, 3.314229334199e-07, 2.443709896218e-07, 1.752685701308e-07, 1.222246950623e-07, 8.28306077687e-08, 5.451942932686e-08, 3.483203514659e-08, 2.158785887722e-08, 1.297137232439e-08, 7.552026919192e-09, 4.258099883902e-09, 2.324004732286e-09, 1.238281908081e-09, 6.587626171137e-10, 3.398355824667e-10, 1.698395524915e-10, 8.216596791341e-11, 3.845336934185e-11, 1.739890851476e-11, 7.607737496961e-12, 3.213474681233e-12, 1.310851747876e-12, 5.162892090806e-13, 1.962990380938e-13, 7.470127625462e-14, 2.90805544316e-14, 1.0863615337e-14, 3.897253652874e-15, 1.34365395101e-15, 4.454470943472e-16, 1.421463065334e-16]
+    },
+    {
+      "hotel": "Resort Hotel",
+      "canceled": 1,
+      "n": 11122,
+      "min": 0,
+      "max": 471,
+      "q25": 44,
+      "median": 109,
+      "q75": 198,
+      "x": [0, 1.565557729941, 3.131115459883, 4.696673189824, 6.262230919765, 7.827788649706, 9.393346379648, 10.958904109589, 12.52446183953, 14.090019569472, 15.655577299413, 17.221135029354, 18.786692759295, 20.352250489237, 21.917808219178, 23.483365949119, 25.048923679061, 26.614481409002, 28.180039138943, 29.745596868885, 31.311154598826, 32.876712328767, 34.442270058708, 36.00782778865, 37.573385518591, 39.138943248532, 40.704500978474, 42.270058708415, 43.835616438356, 45.401174168297, 46.966731898239, 48.53228962818, 50.097847358121, 51.663405088063, 53.228962818004, 54.794520547945, 56.360078277886, 57.925636007828, 59.491193737769, 61.05675146771, 62.622309197652, 64.187866927593, 65.753424657534, 67.318982387476, 68.884540117417, 70.450097847358, 72.015655577299, 73.581213307241, 75.146771037182, 76.712328767123, 78.277886497065, 79.843444227006, 81.409001956947, 82.974559686888, 84.54011741683, 86.105675146771, 87.671232876712, 89.236790606654, 90.802348336595, 92.367906066536, 93.933463796477, 95.499021526419, 97.06457925636, 98.630136986301, 100.195694716243, 101.761252446184, 103.326810176125, 104.892367906067, 106.457925636008, 108.023483365949, 109.58904109589, 111.154598825832, 112.720156555773, 114.285714285714, 115.851272015656, 117.416829745597, 118.982387475538, 120.547945205479, 122.113502935421, 123.679060665362, 125.244618395303, 126.810176125245, 128.375733855186, 129.941291585127, 131.506849315068, 133.07240704501, 134.637964774951, 136.203522504892, 137.769080234834, 139.334637964775, 140.900195694716, 142.465753424658, 144.031311154599, 145.59686888454, 147.162426614481, 148.727984344423, 150.293542074364, 151.859099804305, 153.424657534247, 154.990215264188, 156.555772994129, 158.12133072407, 159.686888454012, 161.252446183953, 162.818003913894, 164.383561643836, 165.949119373777, 167.514677103718, 169.080234833659, 170.645792563601, 172.211350293542, 173.776908023483, 175.342465753425, 176.908023483366, 178.473581213307, 180.039138943249, 181.60469667319, 183.170254403131, 184.735812133072, 186.301369863014, 187.866927592955, 189.432485322896, 190.998043052838, 192.563600782779, 194.12915851272, 195.694716242661, 197.260273972603, 198.825831702544, 200.391389432485, 201.956947162427, 203.522504892368, 205.088062622309, 206.65362035225, 208.219178082192, 209.784735812133, 211.350293542074, 212.915851272016, 214.481409001957, 216.046966731898, 217.61252446184, 219.178082191781, 220.743639921722, 222.309197651663, 223.874755381605, 225.440313111546, 227.005870841487, 228.571428571429, 230.13698630137, 231.702544031311, 233.268101761252, 234.833659491194, 236.399217221135, 237.964774951076, 239.530332681018, 241.095890410959, 242.6614481409, 244.227005870841, 245.792563600783, 247.358121330724, 248.923679060665, 250.489236790607, 252.054794520548, 253.620352250489, 255.185909980431, 256.751467710372, 258.317025440313, 259.882583170254, 261.448140900196, 263.013698630137, 264.579256360078, 266.14481409002, 267.710371819961, 269.275929549902, 270.841487279843, 272.407045009785, 273.972602739726, 275.538160469667, 277.103718199609, 278.66927592955, 280.234833659491, 281.800391389432, 283.365949119374, 284.931506849315, 286.497064579256, 288.062622309198, 289.628180039139, 291.19373776908, 292.759295499022, 294.324853228963, 295.890410958904, 297.455968688845, 299.021526418787, 300.587084148728, 302.152641878669, 303.718199608611, 305.283757338552, 306.849315068493, 308.414872798434, 309.980430528376, 311.545988258317, 313.111545988258, 314.6771037182, 316.242661448141, 317.808219178082, 319.373776908023, 320.939334637965, 322.504892367906, 324.070450097847, 325.636007827789, 327.20156555773, 328.767123287671, 330.332681017613, 331.898238747554, 333.463796477495, 335.029354207436, 336.594911937378, 338.160469667319, 339.72602739726, 341.291585127202, 342.857142857143, 344.422700587084, 345.988258317025, 347.553816046967, 349.119373776908, 350.684931506849, 352.250489236791, 353.816046966732, 355.381604696673, 356.947162426614, 358.512720156556, 360.078277886497, 361.643835616438, 363.20939334638, 364.774951076321, 366.340508806262, 367.906066536204, 369.471624266145, 371.037181996086, 372.602739726027, 374.168297455969, 375.73385518591, 377.299412915851, 378.864970645793, 380.430528375734, 381.996086105675, 383.561643835616, 385.127201565558, 386.692759295499, 388.25831702544, 389.823874755382, 391.389432485323, 392.954990215264, 394.520547945205, 396.086105675147, 397.651663405088, 399.217221135029, 400.782778864971, 402.348336594912, 403.913894324853, 405.479452054794, 407.045009784736, 408.610567514677, 410.176125244618, 411.74168297456, 413.307240704501, 414.872798434442, 416.438356164384, 418.003913894325, 419.569471624266, 421.135029354207, 422.700587084149, 424.26614481409, 425.831702544031, 427.397260273973, 428.962818003914, 430.528375733855, 432.093933463796, 433.659491193738, 435.225048923679, 436.79060665362, 438.356164383562, 439.921722113503, 441.487279843444, 443.052837573385, 444.618395303327, 446.183953033268, 447.749510763209, 449.315068493151, 450.880626223092, 452.446183953033, 454.011741682975, 455.577299412916, 457.142857142857, 458.708414872798, 460.27397260274, 461.839530332681, 463.405088062622, 464.970645792564, 466.536203522505, 468.101761252446, 469.667318982387, 471.232876712329, 472.79843444227, 474.363992172211, 475.929549902153, 477.495107632094, 479.060665362035, 480.626223091976, 482.191780821918, 483.757338551859, 485.3228962818, 486.888454011742, 488.454011741683, 490.019569471624, 491.585127201566, 493.150684931507, 494.716242661448, 496.281800391389, 497.847358121331, 499.412915851272, 500.978473581213, 502.544031311155, 504.109589041096, 505.675146771037, 507.240704500978, 508.80626223092, 510.371819960861, 511.937377690802, 513.502935420744, 515.068493150685, 516.634050880626, 518.199608610567, 519.765166340509, 521.33072407045, 522.896281800391, 524.461839530333, 526.027397260274, 527.592954990215, 529.158512720157, 530.724070450098, 532.289628180039, 533.85518590998, 535.420743639922, 536.986301369863, 538.551859099804, 540.117416829746, 541.682974559687, 543.248532289628, 544.814090019569, 546.379647749511, 547.945205479452, 549.510763209393, 551.076320939335, 552.641878669276, 554.207436399217, 555.772994129159, 557.3385518591, 558.904109589041, 560.469667318982, 562.035225048924, 563.600782778865, 565.166340508806, 566.731898238747, 568.297455968689, 569.86301369863, 571.428571428571, 572.994129158513, 574.559686888454, 576.125244618395, 577.690802348337, 579.256360078278, 580.821917808219, 582.38747553816, 583.953033268102, 585.518590998043, 587.084148727984, 588.649706457926, 590.215264187867, 591.780821917808, 593.346379647749, 594.911937377691, 596.477495107632, 598.043052837573, 599.608610567515, 601.174168297456, 602.739726027397, 604.305283757339, 605.87084148728, 607.436399217221, 609.001956947162, 610.567514677104, 612.133072407045, 613.698630136986, 615.264187866928, 616.829745596869, 618.39530332681, 619.960861056751, 621.526418786693, 623.091976516634, 624.657534246575, 626.223091976517, 627.788649706458, 629.354207436399, 630.91976516634, 632.485322896282, 634.050880626223, 635.616438356164, 637.181996086106, 638.747553816047, 640.313111545988, 641.878669275929, 643.444227005871, 645.009784735812, 646.575342465753, 648.140900195695, 649.706457925636, 651.272015655577, 652.837573385519, 654.40313111546, 655.968688845401, 657.534246575342, 659.099804305284, 660.665362035225, 662.230919765166, 663.796477495108, 665.362035225049, 666.92759295499, 668.493150684931, 670.058708414873, 671.624266144814, 673.189823874755, 674.755381604697, 676.320939334638, 677.886497064579, 679.452054794521, 681.017612524462, 682.583170254403, 684.148727984344, 685.714285714286, 687.279843444227, 688.845401174168, 690.41095890411, 691.976516634051, 693.542074363992, 695.107632093933, 696.673189823875, 698.238747553816, 699.804305283757, 701.369863013699, 702.93542074364, 704.500978473581, 706.066536203522, 707.632093933464, 709.197651663405, 710.763209393346, 712.328767123288, 713.894324853229, 715.45988258317, 717.025440313112, 718.590998043053, 720.156555772994, 721.722113502935, 723.287671232877, 724.853228962818, 726.418786692759, 727.984344422701, 729.549902152642, 731.115459882583, 732.681017612524, 734.246575342466, 735.812133072407, 737.377690802348, 738.94324853229, 740.508806262231, 742.074363992172, 743.639921722114, 745.205479452055, 746.771037181996, 748.336594911937, 749.902152641879, 751.46771037182, 753.033268101761, 754.598825831702, 756.164383561644, 757.729941291585, 759.295499021526, 760.861056751468, 762.426614481409, 763.99217221135, 765.557729941292, 767.123287671233, 768.688845401174, 770.254403131115, 771.819960861057, 773.385518590998, 774.951076320939, 776.516634050881, 778.082191780822, 779.647749510763, 781.213307240704, 782.778864970646, 784.344422700587, 785.909980430528, 787.47553816047, 789.041095890411, 790.606653620352, 792.172211350294, 793.737769080235, 795.303326810176, 796.868884540117, 798.434442270059, 800],
+      "density": [0.006503541086915, 0.006488226069541, 0.006443729775131, 0.006373881993047, 0.006284422307042, 0.006182221631712, 0.006074384232797, 0.005967795038268, 0.005867933160995, 0.00577748350314, 0.005697478989614, 0.005627573888064, 0.005566478972359, 0.005512423073922, 0.005463563756233, 0.005418292039251, 0.005375401897951, 0.005334121123487, 0.005294022935845, 0.005254895437189, 0.005216299268985, 0.005177573396027, 0.005137729782051, 0.005095463856622, 0.005049272759949, 0.004997639640706, 0.004939253675238, 0.004873230342811, 0.004799296368495, 0.004717908651787, 0.004630286066962, 0.004538231426482, 0.004444912928039, 0.004353159465086, 0.004265725976711, 0.004185127052516, 0.004113476294659, 0.004052376025258, 0.004002854958031, 0.003965346235771, 0.003939696097148, 0.003925194223498, 0.003920654075248, 0.003924902834453, 0.003934838584527, 0.00394812519274, 0.003962364670165, 0.003975242903579, 0.003984672885533, 0.003988922029064, 0.00398671149443, 0.003977278606602, 0.003960397761458, 0.003936360000259, 0.003905823683359, 0.003869769830503, 0.003830174292538, 0.00378856680202, 0.00374644743312, 0.003705177978949, 0.003665884277585, 0.003629374862093, 0.00359608213302, 0.003566032469279, 0.003538850962031, 0.003513804544807, 0.003489877413447, 0.003465726754786, 0.003440154463801, 0.003412248661461, 0.003381424738, 0.003347500708284, 0.003310723115783, 0.003271742062532, 0.003231541018146, 0.003191333130876, 0.00315243994265, 0.003116169972125, 0.003083937959212, 0.003056891485773, 0.003035454556305, 0.003019981883355, 0.00301052735707, 0.003006823633746, 0.003008260336651, 0.003013869738884, 0.00302233305646, 0.003032021295899, 0.003041081588969, 0.003047573187907, 0.003049282915008, 0.003044624532325, 0.003033000219099, 0.003014326162686, 0.00298924865675, 0.00295908162197, 0.002925661071651, 0.00289113478266, 0.002857713739661, 0.002827416771261, 0.00280184081857, 0.002781986334947, 0.002768558467635, 0.002760697367603, 0.002757083825443, 0.002756215504064, 0.0027564291317, 0.002756070174977, 0.00275362240143, 0.002747788228088, 0.002737522707612, 0.002722034335661, 0.002700772755161, 0.002673425328056, 0.00263944296076, 0.002599685440406, 0.002555086776682, 0.002506976197868, 0.002457155475531, 0.002407820767657, 0.002361415763463, 0.002320430927078, 0.002287173912849, 0.00226354153834, 0.002250823375502, 0.002249561094189, 0.002260450004359, 0.002280955908922, 0.002309006711854, 0.002341972532906, 0.002376821663324, 0.002410302040118, 0.002439144135666, 0.002460281503553, 0.002471080818069, 0.002469567641738, 0.002454628662377, 0.002426000707228, 0.002384082156894, 0.0023325097659, 0.002274583700011, 0.002214180904596, 0.002155423088415, 0.00210231389014, 0.002058377393156, 0.002026330552891, 0.002007820278311, 0.002003251891241, 0.002011729504329, 0.002031317419229, 0.002058601215418, 0.00208876251054, 0.002117675946274, 0.002141523549596, 0.002157154506359, 0.002162349960549, 0.002155964239945, 0.002137930408193, 0.002109136398027, 0.002071195975158, 0.002026154119612, 0.001976065992909, 0.001923139433832, 0.001869182951573, 0.001815309206693, 0.001762289776655, 0.001710654598863, 0.001660788653802, 0.001612996385271, 0.001567518715583, 0.001524503779289, 0.001483947502603, 0.001445630942261, 0.001409136259109, 0.001373610660075, 0.001338143118757, 0.001301982311577, 0.001264604305959, 0.001225823758685, 0.001185848655256, 0.001145271422882, 0.001105001775662, 0.001066156612214, 0.00102992829088, 0.0009974538115711, 0.000970083994456, 0.0009484027925688, 0.0009325690497584, 0.0009225870453762, 0.0009181599240995, 0.0009187076751493, 0.0009233952762709, 0.0009311728749524, 0.0009408298830397, 0.0009510634442041, 0.0009605592964219, 0.0009680801553806, 0.0009722263407647, 0.0009723430015985, 0.0009680941828985, 0.0009594213974613, 0.0009465867046721, 0.0009301329226398, 0.0009108229350631, 0.0008895633868067, 0.0008673188264962, 0.0008450228938694, 0.0008234935045116, 0.0008033591496005, 0.0007851803500084, 0.0007688409777727, 0.0007540815139737, 0.0007404406585892, 0.0007273132835976, 0.000714025810012, 0.0006999104263003, 0.000684369001772, 0.0006669200083684, 0.0006472251626882, 0.0006250963143696, 0.0006004649388855, 0.0005732361241324, 0.000543857714162, 0.0005126405638289, 0.0004799884764635, 0.0004464033473541, 0.0004124892757928, 0.0003789509816027, 0.0003465830180423, 0.0003162478740096, 0.0002888427477122, 0.0002652562520678, 0.0002464421372449, 0.000233478713112, 0.0002264488444996, 0.0002255421077354, 0.0002306460368721, 0.0002413179817684, 0.0002567776660513, 0.0002759254491551, 0.000297389441357, 0.0003196017949616, 0.0003409009842821, 0.0003596530747491, 0.0003741852808122, 0.0003830523810093, 0.0003858796379337, 0.0003824922289261, 0.0003731713239615, 0.0003586061728, 0.0003398115806744, 0.0003180202056623, 0.0002945606945724, 0.0002707332659544, 0.0002476940839502, 0.0002263587859931, 0.0002074631419285, 0.0001912448925638, 0.0001774127199814, 0.0001655482067439, 0.0001550781449622, 0.0001453745770139, 0.0001358515638131, 0.000126046370927, 0.0001156753854115, 0.0001046589312551, 9.311374494574e-05, 8.131663225627e-05, 6.968625497546e-05, 5.868528374128e-05, 4.865766384519e-05, 3.985664742314e-05, 3.242203194615e-05, 2.638245906018e-05, 2.167321257758e-05, 1.816451615141e-05, 1.569502489439e-05, 1.41056168971e-05, 1.326951679501e-05, 1.31159963382e-05, 1.370883655462e-05, 1.511985912761e-05, 1.751424283664e-05, 2.113011636799e-05, 2.623992873263e-05, 3.312034730499e-05, 4.201550859382e-05, 5.309532272581e-05, 6.641174826585e-05, 8.185724502434e-05, 9.913076437027e-05, 0.0001177174043236, 0.0001368361056531, 0.0001553875093636, 0.0001723111798317, 0.0001865536111351, 0.0001971640737458, 0.0002033911183842, 0.0002047627866456, 0.0002011397641945, 0.0001927339537618, 0.0001800892853, 0.0001640265190454, 0.0001455532174383, 0.0001257871685867, 0.000106003089949, 8.709144787068e-05, 6.973893303732e-05, 5.440637204107e-05, 4.133326376672e-05, 3.05633739154e-05, 2.198434439584e-05, 1.537395667086e-05, 1.044634712488e-05, 6.89287636741e-06, 4.428635523167e-06, 2.807118289769e-06, 1.731530913921e-06, 1.038587622455e-06, 6.052923791231e-07, 3.425105950378e-07, 1.880471337746e-07, 1.001071882294e-07, 5.164391704399e-08, 2.580515647759e-08, 1.248341116455e-08, 5.844294049919e-09, 2.698623703512e-09, 1.256334901271e-09, 5.656644431317e-10, 2.461676160953e-10, 1.034944024973e-10, 4.202096167719e-11, 1.647290512712e-11, 6.233824403258e-12, 2.277035208535e-12, 8.027600364109e-13, 2.731412368643e-13, 8.969505192877e-14, 3.016886840349e-14, 1.040403285178e-14, 3.422198409541e-15, 1.076014443981e-15, 3.237266996754e-16, 9.346238793961e-17, 2.58986634932e-17, 6.47818206846e-18, 1.120546297507e-18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2.221403664811e-20, 3.656597789896e-20, 0, 0, 0, 0, 0, 4.443773612271e-20, 1.434227842435e-20, 3.529865735459e-20, 2.348135719247e-20, 7.847873575944e-20, 1.62631425489e-19, 1.62631425489e-19, 1.501804650547e-19, 1.08420950326e-19, 1.08420950326e-19, 1.08420950326e-19, 3.503373406314e-19, 1.165908940789e-19, 1.719430730419e-19, 2.515165605609e-19, 5.419984605387e-19, 5.035908408742e-19, 1.329777336251e-19, 0, 4.730785195446e-20, 2.386141714657e-19, 3.794733261411e-19, 3.794733261411e-19, 9.291764244871e-20, 1.102073393167e-20, 2.317212110836e-19, 3.933641759045e-19, 2.862781859083e-19, 1.377198417939e-19, 6.773686170393e-20, 0, 2.240593108585e-20, 9.515409800828e-20, 0, 0, 1.414058495091e-19, 3.49341941321e-20, 0, 0, 0, 0, 0, 2.272276122194e-20, 6.544726059866e-20, 0, 1.43988932912e-21, 5.108082510807e-20, 7.699189438994e-21, 0, 3.73722069559e-20, 2.018224792363e-19, 1.428754083638e-19, 0, 0, 0, 0, 5.38543126749e-21, 5.339458327958e-20, 3.753647500627e-21, 0, 0, 1.83741047551e-20, 1.101590251843e-20, 1.242410883394e-19, 1.402689771224e-19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8.677534987126e-20, 7.486969013316e-20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3.233191325792e-20, 2.027881449303e-19, 4.224401814536e-21, 0, 2.750955996328e-20, 7.825802310373e-20, 3.383495148227e-20, 1.136500417091e-20, 1.067750128424e-20, 0, 0, 0, 3.356541390955e-20, 2.309446515522e-19, 7.56044054696e-21, 0, 0, 5.823263866726e-20, 1.583832071313e-19, 1.21661910917e-19, 2.909733420367e-20]
+    },
+    {
+      "hotel": "City Hotel",
+      "canceled": 0,
+      "n": 46228,
+      "min": 0,
+      "max": 518,
+      "q25": 12,
+      "median": 50,
+      "q75": 121,
+      "x": [0, 1.565557729941, 3.131115459883, 4.696673189824, 6.262230919765, 7.827788649706, 9.393346379648, 10.958904109589, 12.52446183953, 14.090019569472, 15.655577299413, 17.221135029354, 18.786692759295, 20.352250489237, 21.917808219178, 23.483365949119, 25.048923679061, 26.614481409002, 28.180039138943, 29.745596868885, 31.311154598826, 32.876712328767, 34.442270058708, 36.00782778865, 37.573385518591, 39.138943248532, 40.704500978474, 42.270058708415, 43.835616438356, 45.401174168297, 46.966731898239, 48.53228962818, 50.097847358121, 51.663405088063, 53.228962818004, 54.794520547945, 56.360078277886, 57.925636007828, 59.491193737769, 61.05675146771, 62.622309197652, 64.187866927593, 65.753424657534, 67.318982387476, 68.884540117417, 70.450097847358, 72.015655577299, 73.581213307241, 75.146771037182, 76.712328767123, 78.277886497065, 79.843444227006, 81.409001956947, 82.974559686888, 84.54011741683, 86.105675146771, 87.671232876712, 89.236790606654, 90.802348336595, 92.367906066536, 93.933463796477, 95.499021526419, 97.06457925636, 98.630136986301, 100.195694716243, 101.761252446184, 103.326810176125, 104.892367906067, 106.457925636008, 108.023483365949, 109.58904109589, 111.154598825832, 112.720156555773, 114.285714285714, 115.851272015656, 117.416829745597, 118.982387475538, 120.547945205479, 122.113502935421, 123.679060665362, 125.244618395303, 126.810176125245, 128.375733855186, 129.941291585127, 131.506849315068, 133.07240704501, 134.637964774951, 136.203522504892, 137.769080234834, 139.334637964775, 140.900195694716, 142.465753424658, 144.031311154599, 145.59686888454, 147.162426614481, 148.727984344423, 150.293542074364, 151.859099804305, 153.424657534247, 154.990215264188, 156.555772994129, 158.12133072407, 159.686888454012, 161.252446183953, 162.818003913894, 164.383561643836, 165.949119373777, 167.514677103718, 169.080234833659, 170.645792563601, 172.211350293542, 173.776908023483, 175.342465753425, 176.908023483366, 178.473581213307, 180.039138943249, 181.60469667319, 183.170254403131, 184.735812133072, 186.301369863014, 187.866927592955, 189.432485322896, 190.998043052838, 192.563600782779, 194.12915851272, 195.694716242661, 197.260273972603, 198.825831702544, 200.391389432485, 201.956947162427, 203.522504892368, 205.088062622309, 206.65362035225, 208.219178082192, 209.784735812133, 211.350293542074, 212.915851272016, 214.481409001957, 216.046966731898, 217.61252446184, 219.178082191781, 220.743639921722, 222.309197651663, 223.874755381605, 225.440313111546, 227.005870841487, 228.571428571429, 230.13698630137, 231.702544031311, 233.268101761252, 234.833659491194, 236.399217221135, 237.964774951076, 239.530332681018, 241.095890410959, 242.6614481409, 244.227005870841, 245.792563600783, 247.358121330724, 248.923679060665, 250.489236790607, 252.054794520548, 253.620352250489, 255.185909980431, 256.751467710372, 258.317025440313, 259.882583170254, 261.448140900196, 263.013698630137, 264.579256360078, 266.14481409002, 267.710371819961, 269.275929549902, 270.841487279843, 272.407045009785, 273.972602739726, 275.538160469667, 277.103718199609, 278.66927592955, 280.234833659491, 281.800391389432, 283.365949119374, 284.931506849315, 286.497064579256, 288.062622309198, 289.628180039139, 291.19373776908, 292.759295499022, 294.324853228963, 295.890410958904, 297.455968688845, 299.021526418787, 300.587084148728, 302.152641878669, 303.718199608611, 305.283757338552, 306.849315068493, 308.414872798434, 309.980430528376, 311.545988258317, 313.111545988258, 314.6771037182, 316.242661448141, 317.808219178082, 319.373776908023, 320.939334637965, 322.504892367906, 324.070450097847, 325.636007827789, 327.20156555773, 328.767123287671, 330.332681017613, 331.898238747554, 333.463796477495, 335.029354207436, 336.594911937378, 338.160469667319, 339.72602739726, 341.291585127202, 342.857142857143, 344.422700587084, 345.988258317025, 347.553816046967, 349.119373776908, 350.684931506849, 352.250489236791, 353.816046966732, 355.381604696673, 356.947162426614, 358.512720156556, 360.078277886497, 361.643835616438, 363.20939334638, 364.774951076321, 366.340508806262, 367.906066536204, 369.471624266145, 371.037181996086, 372.602739726027, 374.168297455969, 375.73385518591, 377.299412915851, 378.864970645793, 380.430528375734, 381.996086105675, 383.561643835616, 385.127201565558, 386.692759295499, 388.25831702544, 389.823874755382, 391.389432485323, 392.954990215264, 394.520547945205, 396.086105675147, 397.651663405088, 399.217221135029, 400.782778864971, 402.348336594912, 403.913894324853, 405.479452054794, 407.045009784736, 408.610567514677, 410.176125244618, 411.74168297456, 413.307240704501, 414.872798434442, 416.438356164384, 418.003913894325, 419.569471624266, 421.135029354207, 422.700587084149, 424.26614481409, 425.831702544031, 427.397260273973, 428.962818003914, 430.528375733855, 432.093933463796, 433.659491193738, 435.225048923679, 436.79060665362, 438.356164383562, 439.921722113503, 441.487279843444, 443.052837573385, 444.618395303327, 446.183953033268, 447.749510763209, 449.315068493151, 450.880626223092, 452.446183953033, 454.011741682975, 455.577299412916, 457.142857142857, 458.708414872798, 460.27397260274, 461.839530332681, 463.405088062622, 464.970645792564, 466.536203522505, 468.101761252446, 469.667318982387, 471.232876712329, 472.79843444227, 474.363992172211, 475.929549902153, 477.495107632094, 479.060665362035, 480.626223091976, 482.191780821918, 483.757338551859, 485.3228962818, 486.888454011742, 488.454011741683, 490.019569471624, 491.585127201566, 493.150684931507, 494.716242661448, 496.281800391389, 497.847358121331, 499.412915851272, 500.978473581213, 502.544031311155, 504.109589041096, 505.675146771037, 507.240704500978, 508.80626223092, 510.371819960861, 511.937377690802, 513.502935420744, 515.068493150685, 516.634050880626, 518.199608610567, 519.765166340509, 521.33072407045, 522.896281800391, 524.461839530333, 526.027397260274, 527.592954990215, 529.158512720157, 530.724070450098, 532.289628180039, 533.85518590998, 535.420743639922, 536.986301369863, 538.551859099804, 540.117416829746, 541.682974559687, 543.248532289628, 544.814090019569, 546.379647749511, 547.945205479452, 549.510763209393, 551.076320939335, 552.641878669276, 554.207436399217, 555.772994129159, 557.3385518591, 558.904109589041, 560.469667318982, 562.035225048924, 563.600782778865, 565.166340508806, 566.731898238747, 568.297455968689, 569.86301369863, 571.428571428571, 572.994129158513, 574.559686888454, 576.125244618395, 577.690802348337, 579.256360078278, 580.821917808219, 582.38747553816, 583.953033268102, 585.518590998043, 587.084148727984, 588.649706457926, 590.215264187867, 591.780821917808, 593.346379647749, 594.911937377691, 596.477495107632, 598.043052837573, 599.608610567515, 601.174168297456, 602.739726027397, 604.305283757339, 605.87084148728, 607.436399217221, 609.001956947162, 610.567514677104, 612.133072407045, 613.698630136986, 615.264187866928, 616.829745596869, 618.39530332681, 619.960861056751, 621.526418786693, 623.091976516634, 624.657534246575, 626.223091976517, 627.788649706458, 629.354207436399, 630.91976516634, 632.485322896282, 634.050880626223, 635.616438356164, 637.181996086106, 638.747553816047, 640.313111545988, 641.878669275929, 643.444227005871, 645.009784735812, 646.575342465753, 648.140900195695, 649.706457925636, 651.272015655577, 652.837573385519, 654.40313111546, 655.968688845401, 657.534246575342, 659.099804305284, 660.665362035225, 662.230919765166, 663.796477495108, 665.362035225049, 666.92759295499, 668.493150684931, 670.058708414873, 671.624266144814, 673.189823874755, 674.755381604697, 676.320939334638, 677.886497064579, 679.452054794521, 681.017612524462, 682.583170254403, 684.148727984344, 685.714285714286, 687.279843444227, 688.845401174168, 690.41095890411, 691.976516634051, 693.542074363992, 695.107632093933, 696.673189823875, 698.238747553816, 699.804305283757, 701.369863013699, 702.93542074364, 704.500978473581, 706.066536203522, 707.632093933464, 709.197651663405, 710.763209393346, 712.328767123288, 713.894324853229, 715.45988258317, 717.025440313112, 718.590998043053, 720.156555772994, 721.722113502935, 723.287671232877, 724.853228962818, 726.418786692759, 727.984344422701, 729.549902152642, 731.115459882583, 732.681017612524, 734.246575342466, 735.812133072407, 737.377690802348, 738.94324853229, 740.508806262231, 742.074363992172, 743.639921722114, 745.205479452055, 746.771037181996, 748.336594911937, 749.902152641879, 751.46771037182, 753.033268101761, 754.598825831702, 756.164383561644, 757.729941291585, 759.295499021526, 760.861056751468, 762.426614481409, 763.99217221135, 765.557729941292, 767.123287671233, 768.688845401174, 770.254403131115, 771.819960861057, 773.385518590998, 774.951076320939, 776.516634050881, 778.082191780822, 779.647749510763, 781.213307240704, 782.778864970646, 784.344422700587, 785.909980430528, 787.47553816047, 789.041095890411, 790.606653620352, 792.172211350294, 793.737769080235, 795.303326810176, 796.868884540117, 798.434442270059, 800],
+      "density": [0.02078297596643, 0.02062952175759, 0.02018173432559, 0.01946887992271, 0.01853590704908, 0.01743864996179, 0.01623813383119, 0.01499602030489, 0.01377405484392, 0.01261443119389, 0.01154619380734, 0.01058706613799, 0.009744787841246, 0.009019017774701, 0.00840344148249, 0.007887797798416, 0.007459633016442, 0.007105686516003, 0.006812894593443, 0.006571885178442, 0.006367986836494, 0.006191254796544, 0.006034464834458, 0.005891957009187, 0.005759541888842, 0.005634349135929, 0.005514627254081, 0.005399507959444, 0.005288753044936, 0.005182504519203, 0.005081059290811, 0.004985160374841, 0.004894465348984, 0.00480875444661, 0.004727665069864, 0.004650692855224, 0.004577250898577, 0.004506725094917, 0.004438517131505, 0.004372072071127, 0.004306892375499, 0.004242543797273, 0.004178660753362, 0.00411494969256, 0.004051213590055, 0.003987421322091, 0.003923669308556, 0.003860172391658, 0.003797237787788, 0.003735225105922, 0.00367449843239, 0.003615377905974, 0.00355809798361, 0.003502777903995, 0.003449439229694, 0.003398020673637, 0.003348071748717, 0.003299232355298, 0.003251110959615, 0.003203333515977, 0.003155598576258, 0.003107732875768, 0.003059738620002, 0.003011821886317, 0.002964391784363, 0.00291802282233, 0.002873456220907, 0.002831488930325, 0.002792401557501, 0.002756308300265, 0.002723005853703, 0.002692005209594, 0.002662619670688, 0.002634092309941, 0.002605738202924, 0.00257707339449, 0.002547904160723, 0.002518356632902, 0.002488869811048, 0.002460125071728, 0.002432670442069, 0.002406857438249, 0.002382740806151, 0.002360042887785, 0.002338182744323, 0.002316361978161, 0.002293690194728, 0.00226932734475, 0.002242618267717, 0.002213196757141, 0.002180905613322, 0.002146229870085, 0.00210995836115, 0.002072897413084, 0.002035871871238, 0.001999627433486, 0.00196475963064, 0.001931676000241, 0.001900592202824, 0.001871557608417, 0.001844501754087, 0.001819290455476, 0.001795895341348, 0.001774120168268, 0.001753864367876, 0.001735100618411, 0.001717794780677, 0.001701868669273, 0.001687167439671, 0.001673438951593, 0.00166032970246, 0.001647398533506, 0.001634145837995, 0.001620053023235, 0.001604465236001, 0.00158702081528, 0.001567440993008, 0.001545542943777, 0.001521269228267, 0.001494698346432, 0.001466057225474, 0.001435733878291, 0.001404285314901, 0.001372433538661, 0.001341041753904, 0.001311064267332, 0.001283808227509, 0.001259923024371, 0.001239926261046, 0.001223968497103, 0.001211776010383, 0.001202642150392, 0.00119547033521, 0.001188865205896, 0.001181262167806, 0.001171080699499, 0.001156883874868, 0.001137445241901, 0.001111575558689, 0.001079665918411, 0.001042144545102, 0.0009998736626396, 0.0009540580825223, 0.0009061314036647, 0.000857632796807, 0.0008100869661948, 0.0007648983686965, 0.0007232683079453, 0.0006861403350929, 0.0006543284313924, 0.0006284842010905, 0.0006082787274783, 0.0005935792331785, 0.0005841087987537, 0.0005794809532703, 0.0005792242625228, 0.000582797085021, 0.0005895948683424, 0.0005989538710614, 0.0006101558536506, 0.0006224379946354, 0.0006349857248856, 0.0006468838893225, 0.000657394712302, 0.000665885852467, 0.000671841904716, 0.0006748808249407, 0.0006747595719317, 0.0006713707947583, 0.0006647338868267, 0.0006549842566995, 0.0006423641551796, 0.0006272169032983, 0.00060990483556, 0.0005910893461149, 0.0005715093866401, 0.0005518534122834, 0.0005328098416014, 0.0005150125138231, 0.0004989828227117, 0.0004850771026165, 0.0004734480770998, 0.0004640279357618, 0.000456538033096, 0.0004505265817765, 0.0004454476342406, 0.0004406104505942, 0.0004355126496098, 0.0004298455627264, 0.000423503840784, 0.0004165917918812, 0.0004093976167434, 0.0004023389933554, 0.0003958870888712, 0.0003904790013419, 0.0003864305963676, 0.0003838624690239, 0.0003827208485641, 0.0003824366030709, 0.0003823295874567, 0.0003816389168631, 0.0003796009698483, 0.0003755526546286, 0.0003690205723954, 0.0003597837980174, 0.0003479022522462, 0.0003337078089509, 0.0003177606743586, 0.0003007784592117, 0.0002836119776564, 0.0002671000755572, 0.000251839598256, 0.0002382461676163, 0.0002265325097575, 0.0002167074737493, 0.000208593711001, 0.0002018605663772, 0.000196068431843, 0.0001907206460888, 0.0001853188502991, 0.0001794095399339, 0.000172557215033, 0.0001646638081371, 0.0001557475267041, 0.0001459805691618, 0.0001356649961926, 0.0001251972458325, 0.0001150263520476, 0.0001056110196054, 9.738007126098e-05, 9.069961480483e-05, 8.5848814406e-05, 8.305218286261e-05, 8.248252974379e-05, 8.390360381084e-05, 8.714120167618e-05, 9.194111863746e-05, 9.798930623133e-05, 0.0001049361188642, 0.0001124231313484, 0.0001201102593165, 0.0001277004157535, 0.0001349588349708, 0.0001417245861694, 0.000147891087898, 0.0001534325621778, 0.0001584343676808, 0.0001629673117954, 0.0001671078728474, 0.0001709264040635, 0.0001744815460414, 0.0001778203474885, 0.0001809824432696, 0.0001840059083808, 0.0001869321729033, 0.0001898076707641, 0.0001926827316415, 0.0001956006107771, 0.0001985691505793, 0.0002015547421512, 0.0002044714022, 0.0002071751182903, 0.0002094650019563, 0.0002110920146633, 0.0002117752147958, 0.0002112246296381, 0.0002091690298382, 0.0002053861269579, 0.0001996102109772, 0.0001918761482736, 0.0001823808904749, 0.0001713742807116, 0.0001592146818613, 0.0001463464040671, 0.000133270673581, 0.0001205132679697, 0.0001085918369107, 9.798544486759e-05, 8.910813574406e-05, 8.228747955358e-05, 7.793496867942e-05, 7.601882688248e-05, 7.643018489998e-05, 7.899296260865e-05, 8.341849112468e-05, 8.931892666044e-05, 9.622712412127e-05, 0.0001036227163756, 0.0001109634368475, 0.0001177199664626, 0.0001234118720158, 0.0001276416255407, 0.0001299485339283, 0.0001303425679145, 0.0001288721946855, 0.000125690223998, 0.0001210441757991, 0.0001152429597477, 0.0001086202179773, 0.0001014989081936, 9.416146755632e-05, 8.682910323904e-05, 7.96524755727e-05, 7.27156406991e-05, 6.60710007344e-05, 5.968758373342e-05, 5.356035774392e-05, 4.770459610815e-05, 4.216536466885e-05, 3.701830271274e-05, 3.236244291425e-05, 2.830698598286e-05, 2.495470653336e-05, 2.238498505518e-05, 2.063934060099e-05, 1.972565796634e-05, 1.962039505315e-05, 2.013947355362e-05, 2.113795458217e-05, 2.245775660848e-05, 2.394278018109e-05, 2.545161449706e-05, 2.686624986238e-05, 2.809599861733e-05, 2.907669809814e-05, 2.976611150247e-05, 3.013713428571e-05, 3.015933228037e-05, 2.980194592896e-05, 2.907590875281e-05, 2.797560162745e-05, 2.650797116928e-05, 2.469784987086e-05, 2.259111660229e-05, 2.025462299203e-05, 1.777257045753e-05, 1.523978201128e-05, 1.275294720699e-05, 1.040132423879e-05, 8.270697269362e-06, 6.41891611122e-06, 4.853841970124e-06, 3.573794662193e-06, 2.560345566922e-06, 1.783567848548e-06, 1.207249505305e-06, 7.934483422304e-07, 5.06013625601e-07, 3.129325135086e-07, 1.875540773913e-07, 1.088815446989e-07, 6.230945406308e-08, 3.504299165055e-08, 1.912773992799e-08, 1.012409354161e-08, 5.191940208989e-09, 2.577958998271e-09, 1.238592824957e-09, 5.755207908666e-10, 2.58514125335e-10, 1.122128615878e-10, 4.705542069173e-11, 1.905829531712e-11, 7.918729641463e-12, 3.240578499379e-12, 1.276450949868e-12, 4.839578273e-13, 1.766324552957e-13, 6.206472804132e-14, 2.099843256899e-14, 6.841779250542e-15, 2.147108517095e-15, 6.491070010725e-16, 1.884480401015e-16, 5.272399129591e-17, 1.576569264222e-17, 4.597423162935e-18, 7.398394702727e-19, 0, 0, 0, 0, 0, 2.73983717349e-20, 1.58635407659e-19, 3.723857563709e-19, 7.247241832661e-23, 0, 0, 1.417250647173e-19, 1.897398561772e-19, 8.000210545846e-20, 0, 9.996484721153e-20, 1.645496697297e-19, 0, 0, 2.558364477094e-20, 3.482551575298e-19, 2.053497178422e-19, 3.420516227514e-20, 0, 1.058977542029e-19, 7.044525709123e-20, 0, 2.59084830533e-19, 5.824535047147e-19, 3.340817400465e-19, 5.911165265892e-20, 4.06585406094e-19, 4.06585406094e-19, 4.370471376523e-20, 4.381447602497e-20, 1.496652773974e-20, 1.733762172697e-20, 1.205288015539e-20, 0, 0, 1.557693939627e-19, 4.026501418021e-19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1.661637194053e-19, 2.820414343007e-19, 1.431340152479e-19, 5.218260898404e-19, 2.56924545536e-20, 3.886979064074e-19, 2.385173987996e-19, 3.055148327041e-19, 6.679591020631e-19, 4.77978916095e-19, 4.417215865422e-19, 3.190317678705e-19, 3.717386125374e-20, 0, 2.894411395504e-20, 1.490939171145e-19, 2.517980589599e-19, 8.243119040908e-21, 4.361512093982e-19, 9.838854358718e-20, 7.400522373032e-20, 1.033404573822e-19, 4.06665451757e-19, 6.369083027666e-19]
+    },
+    {
+      "hotel": "City Hotel",
+      "canceled": 1,
+      "n": 33102,
+      "min": 0,
+      "max": 629,
+      "q25": 50,
+      "median": 115,
+      "q75": 226,
+      "x": [0, 1.565557729941, 3.131115459883, 4.696673189824, 6.262230919765, 7.827788649706, 9.393346379648, 10.958904109589, 12.52446183953, 14.090019569472, 15.655577299413, 17.221135029354, 18.786692759295, 20.352250489237, 21.917808219178, 23.483365949119, 25.048923679061, 26.614481409002, 28.180039138943, 29.745596868885, 31.311154598826, 32.876712328767, 34.442270058708, 36.00782778865, 37.573385518591, 39.138943248532, 40.704500978474, 42.270058708415, 43.835616438356, 45.401174168297, 46.966731898239, 48.53228962818, 50.097847358121, 51.663405088063, 53.228962818004, 54.794520547945, 56.360078277886, 57.925636007828, 59.491193737769, 61.05675146771, 62.622309197652, 64.187866927593, 65.753424657534, 67.318982387476, 68.884540117417, 70.450097847358, 72.015655577299, 73.581213307241, 75.146771037182, 76.712328767123, 78.277886497065, 79.843444227006, 81.409001956947, 82.974559686888, 84.54011741683, 86.105675146771, 87.671232876712, 89.236790606654, 90.802348336595, 92.367906066536, 93.933463796477, 95.499021526419, 97.06457925636, 98.630136986301, 100.195694716243, 101.761252446184, 103.326810176125, 104.892367906067, 106.457925636008, 108.023483365949, 109.58904109589, 111.154598825832, 112.720156555773, 114.285714285714, 115.851272015656, 117.416829745597, 118.982387475538, 120.547945205479, 122.113502935421, 123.679060665362, 125.244618395303, 126.810176125245, 128.375733855186, 129.941291585127, 131.506849315068, 133.07240704501, 134.637964774951, 136.203522504892, 137.769080234834, 139.334637964775, 140.900195694716, 142.465753424658, 144.031311154599, 145.59686888454, 147.162426614481, 148.727984344423, 150.293542074364, 151.859099804305, 153.424657534247, 154.990215264188, 156.555772994129, 158.12133072407, 159.686888454012, 161.252446183953, 162.818003913894, 164.383561643836, 165.949119373777, 167.514677103718, 169.080234833659, 170.645792563601, 172.211350293542, 173.776908023483, 175.342465753425, 176.908023483366, 178.473581213307, 180.039138943249, 181.60469667319, 183.170254403131, 184.735812133072, 186.301369863014, 187.866927592955, 189.432485322896, 190.998043052838, 192.563600782779, 194.12915851272, 195.694716242661, 197.260273972603, 198.825831702544, 200.391389432485, 201.956947162427, 203.522504892368, 205.088062622309, 206.65362035225, 208.219178082192, 209.784735812133, 211.350293542074, 212.915851272016, 214.481409001957, 216.046966731898, 217.61252446184, 219.178082191781, 220.743639921722, 222.309197651663, 223.874755381605, 225.440313111546, 227.005870841487, 228.571428571429, 230.13698630137, 231.702544031311, 233.268101761252, 234.833659491194, 236.399217221135, 237.964774951076, 239.530332681018, 241.095890410959, 242.6614481409, 244.227005870841, 245.792563600783, 247.358121330724, 248.923679060665, 250.489236790607, 252.054794520548, 253.620352250489, 255.185909980431, 256.751467710372, 258.317025440313, 259.882583170254, 261.448140900196, 263.013698630137, 264.579256360078, 266.14481409002, 267.710371819961, 269.275929549902, 270.841487279843, 272.407045009785, 273.972602739726, 275.538160469667, 277.103718199609, 278.66927592955, 280.234833659491, 281.800391389432, 283.365949119374, 284.931506849315, 286.497064579256, 288.062622309198, 289.628180039139, 291.19373776908, 292.759295499022, 294.324853228963, 295.890410958904, 297.455968688845, 299.021526418787, 300.587084148728, 302.152641878669, 303.718199608611, 305.283757338552, 306.849315068493, 308.414872798434, 309.980430528376, 311.545988258317, 313.111545988258, 314.6771037182, 316.242661448141, 317.808219178082, 319.373776908023, 320.939334637965, 322.504892367906, 324.070450097847, 325.636007827789, 327.20156555773, 328.767123287671, 330.332681017613, 331.898238747554, 333.463796477495, 335.029354207436, 336.594911937378, 338.160469667319, 339.72602739726, 341.291585127202, 342.857142857143, 344.422700587084, 345.988258317025, 347.553816046967, 349.119373776908, 350.684931506849, 352.250489236791, 353.816046966732, 355.381604696673, 356.947162426614, 358.512720156556, 360.078277886497, 361.643835616438, 363.20939334638, 364.774951076321, 366.340508806262, 367.906066536204, 369.471624266145, 371.037181996086, 372.602739726027, 374.168297455969, 375.73385518591, 377.299412915851, 378.864970645793, 380.430528375734, 381.996086105675, 383.561643835616, 385.127201565558, 386.692759295499, 388.25831702544, 389.823874755382, 391.389432485323, 392.954990215264, 394.520547945205, 396.086105675147, 397.651663405088, 399.217221135029, 400.782778864971, 402.348336594912, 403.913894324853, 405.479452054794, 407.045009784736, 408.610567514677, 410.176125244618, 411.74168297456, 413.307240704501, 414.872798434442, 416.438356164384, 418.003913894325, 419.569471624266, 421.135029354207, 422.700587084149, 424.26614481409, 425.831702544031, 427.397260273973, 428.962818003914, 430.528375733855, 432.093933463796, 433.659491193738, 435.225048923679, 436.79060665362, 438.356164383562, 439.921722113503, 441.487279843444, 443.052837573385, 444.618395303327, 446.183953033268, 447.749510763209, 449.315068493151, 450.880626223092, 452.446183953033, 454.011741682975, 455.577299412916, 457.142857142857, 458.708414872798, 460.27397260274, 461.839530332681, 463.405088062622, 464.970645792564, 466.536203522505, 468.101761252446, 469.667318982387, 471.232876712329, 472.79843444227, 474.363992172211, 475.929549902153, 477.495107632094, 479.060665362035, 480.626223091976, 482.191780821918, 483.757338551859, 485.3228962818, 486.888454011742, 488.454011741683, 490.019569471624, 491.585127201566, 493.150684931507, 494.716242661448, 496.281800391389, 497.847358121331, 499.412915851272, 500.978473581213, 502.544031311155, 504.109589041096, 505.675146771037, 507.240704500978, 508.80626223092, 510.371819960861, 511.937377690802, 513.502935420744, 515.068493150685, 516.634050880626, 518.199608610567, 519.765166340509, 521.33072407045, 522.896281800391, 524.461839530333, 526.027397260274, 527.592954990215, 529.158512720157, 530.724070450098, 532.289628180039, 533.85518590998, 535.420743639922, 536.986301369863, 538.551859099804, 540.117416829746, 541.682974559687, 543.248532289628, 544.814090019569, 546.379647749511, 547.945205479452, 549.510763209393, 551.076320939335, 552.641878669276, 554.207436399217, 555.772994129159, 557.3385518591, 558.904109589041, 560.469667318982, 562.035225048924, 563.600782778865, 565.166340508806, 566.731898238747, 568.297455968689, 569.86301369863, 571.428571428571, 572.994129158513, 574.559686888454, 576.125244618395, 577.690802348337, 579.256360078278, 580.821917808219, 582.38747553816, 583.953033268102, 585.518590998043, 587.084148727984, 588.649706457926, 590.215264187867, 591.780821917808, 593.346379647749, 594.911937377691, 596.477495107632, 598.043052837573, 599.608610567515, 601.174168297456, 602.739726027397, 604.305283757339, 605.87084148728, 607.436399217221, 609.001956947162, 610.567514677104, 612.133072407045, 613.698630136986, 615.264187866928, 616.829745596869, 618.39530332681, 619.960861056751, 621.526418786693, 623.091976516634, 624.657534246575, 626.223091976517, 627.788649706458, 629.354207436399, 630.91976516634, 632.485322896282, 634.050880626223, 635.616438356164, 637.181996086106, 638.747553816047, 640.313111545988, 641.878669275929, 643.444227005871, 645.009784735812, 646.575342465753, 648.140900195695, 649.706457925636, 651.272015655577, 652.837573385519, 654.40313111546, 655.968688845401, 657.534246575342, 659.099804305284, 660.665362035225, 662.230919765166, 663.796477495108, 665.362035225049, 666.92759295499, 668.493150684931, 670.058708414873, 671.624266144814, 673.189823874755, 674.755381604697, 676.320939334638, 677.886497064579, 679.452054794521, 681.017612524462, 682.583170254403, 684.148727984344, 685.714285714286, 687.279843444227, 688.845401174168, 690.41095890411, 691.976516634051, 693.542074363992, 695.107632093933, 696.673189823875, 698.238747553816, 699.804305283757, 701.369863013699, 702.93542074364, 704.500978473581, 706.066536203522, 707.632093933464, 709.197651663405, 710.763209393346, 712.328767123288, 713.894324853229, 715.45988258317, 717.025440313112, 718.590998043053, 720.156555772994, 721.722113502935, 723.287671232877, 724.853228962818, 726.418786692759, 727.984344422701, 729.549902152642, 731.115459882583, 732.681017612524, 734.246575342466, 735.812133072407, 737.377690802348, 738.94324853229, 740.508806262231, 742.074363992172, 743.639921722114, 745.205479452055, 746.771037181996, 748.336594911937, 749.902152641879, 751.46771037182, 753.033268101761, 754.598825831702, 756.164383561644, 757.729941291585, 759.295499021526, 760.861056751468, 762.426614481409, 763.99217221135, 765.557729941292, 767.123287671233, 768.688845401174, 770.254403131115, 771.819960861057, 773.385518590998, 774.951076320939, 776.516634050881, 778.082191780822, 779.647749510763, 781.213307240704, 782.778864970646, 784.344422700587, 785.909980430528, 787.47553816047, 789.041095890411, 790.606653620352, 792.172211350294, 793.737769080235, 795.303326810176, 796.868884540117, 798.434442270059, 800],
+      "density": [0.005251960943049, 0.005247437425472, 0.005234298394289, 0.005213945098867, 0.005188485614622, 0.005160478106539, 0.005132633960249, 0.005107862193641, 0.00508848859242, 0.005075824265898, 0.005070649861962, 0.00507309907082, 0.005082666489249, 0.005098221845102, 0.005118031639638, 0.005139799114367, 0.005160739603931, 0.005177709400769, 0.005187401430218, 0.005185551343541, 0.00516979824792, 0.005138818414086, 0.005092213927707, 0.005030889124904, 0.00495702961325, 0.004873928307593, 0.004785673685475, 0.004696735255657, 0.004611496670954, 0.004533795993402, 0.004466533727292, 0.00441252405749, 0.004370862483881, 0.00434018173766, 0.004318338961621, 0.00430260993075, 0.004290000811231, 0.004277525117804, 0.004262425021213, 0.004242331506248, 0.00421537082591, 0.004180233171503, 0.004136184392718, 0.004082465544077, 0.004020867612461, 0.00395302961798, 0.003881245798368, 0.003808343867032, 0.003737495632405, 0.003671972788714, 0.003614871611872, 0.003568837033274, 0.003535818255759, 0.003516884477819, 0.003512355848305, 0.003521892126356, 0.003542178860623, 0.00357038870132, 0.003603197957639, 0.003636993203765, 0.003668080953361, 0.003692894774476, 0.003708194844699, 0.003711253731534, 0.003700019920985, 0.003673248255968, 0.00363010343443, 0.003570833287908, 0.003498273444128, 0.003414851318197, 0.003323512594102, 0.003227524219589, 0.003130269997842, 0.003035050491365, 0.002944896477864, 0.002862403537301, 0.00278959473662, 0.002727818767447, 0.002678212614775, 0.002640610664986, 0.002613372152296, 0.00259504704914, 0.002583922930127, 0.00257823147843, 0.002576341904006, 0.002576917355105, 0.002579015847566, 0.002582125280989, 0.002586131634396, 0.00259122917299, 0.002597903522902, 0.00260656071378, 0.002617343614963, 0.002630212711123, 0.002644853722692, 0.002660690049378, 0.002676930648173, 0.002692643983243, 0.002706847972172, 0.002718605962986, 0.00272711924488, 0.002731807023334, 0.002732066469246, 0.002728151209729, 0.002720538095346, 0.002709758199538, 0.002696394135497, 0.002680948633894, 0.002663721011669, 0.002644713662919, 0.002623587420844, 0.002599677889886, 0.002572075441227, 0.002539760676561, 0.002501216729872, 0.00245617302927, 0.002404591065529, 0.002346858600377, 0.002283857287081, 0.00221689007421, 0.002147563807538, 0.00207764550922, 0.002008911302108, 0.001943004866923, 0.001881318360828, 0.001824903738946, 0.001775034275629, 0.001731263413946, 0.001693284589083, 0.001660450869236, 0.001631841910351, 0.001606348467038, 0.00158276868131, 0.001559909878594, 0.001536688067605, 0.001512216505271, 0.001485874910491, 0.001457323553539, 0.001426465358403, 0.001393903445543, 0.001360276429333, 0.001326383654344, 0.001293115414073, 0.001261383329328, 0.001232052993796, 0.001205880229973, 0.001183452616116, 0.001165139179465, 0.001151052972574, 0.001141130530377, 0.001135015004942, 0.00113171990706, 0.001130488156605, 0.001130617642287, 0.001131588830198, 0.001133175268812, 0.001135518838646, 0.001139156244828, 0.001144990259246, 0.00115420756266, 0.001168153539083, 0.001188488136526, 0.001216685711223, 0.001253158811893, 0.001298282267743, 0.001351989692238, 0.001413761512899, 0.001482624138196, 0.001557152356338, 0.001635473849668, 0.001715282457633, 0.0017938736929, 0.001868220194706, 0.001934490037183, 0.001989106796571, 0.00202975217314, 0.002054496805413, 0.002062406557035, 0.002053707104864, 0.002029829708021, 0.001993323919654, 0.001947641426602, 0.001896812805483, 0.001845053629545, 0.001796346233227, 0.001754667094206, 0.001722261943291, 0.00169973476278, 0.001686750167239, 0.001681969488166, 0.001683291085017, 0.00168814761282, 0.001693822476694, 0.001697748512286, 0.001697756719738, 0.001692251170666, 0.001680297261623, 0.00166110758201, 0.001635579545402, 0.001604719384173, 0.001569654547881, 0.001531633507174, 0.001491925716492, 0.001451745344009, 0.001412194187579, 0.0013742176053, 0.001338568142406, 0.001305774253582, 0.001276115263971, 0.001249877432128, 0.001226445774877, 0.001205282869042, 0.00118573858534, 0.001167116468104, 0.001148754616153, 0.001130094596975, 0.001110728873746, 0.001090421128703, 0.001069098607476, 0.001046820418423, 0.001023724089908, 0.0009999494364133, 0.0009757099729964, 0.0009510854243489, 0.0009260916114084, 0.0009006885854684, 0.0008747973844304, 0.0008483213774945, 0.0008211690862955, 0.000793276413239, 0.0007646270733339, 0.0007352705097856, 0.0007053294436518, 0.0006750541839024, 0.0006448374724161, 0.0006151087882422, 0.0005863592119761, 0.0005591137095504, 0.0005338974891239, 0.0005111986798239, 0.0004914297529389, 0.0004748902290492, 0.0004617333967221, 0.0004519400747308, 0.000445401177756, 0.0004417016718149, 0.0004400277449875, 0.0004396735419572, 0.000439909104829, 0.0004400586389358, 0.0004395759967268, 0.0004381062874443, 0.0004355238635781, 0.0004319399416847, 0.0004276773665971, 0.00042321496712, 0.0004191576775652, 0.0004161126112826, 0.000414432109648, 0.0004142924773414, 0.0004156484739006, 0.0004182360531344, 0.0004216016603585, 0.0004251540112991, 0.0004282328195792, 0.0004301877734331, 0.0004304600980701, 0.0004286582536273, 0.0004244861755496, 0.0004181834592456, 0.0004102823428628, 0.0004014277848324, 0.0003923779984315, 0.0003839084079469, 0.0003767143518965, 0.0003713256629687, 0.0003680442472394, 0.0003669123376265, 0.000367714706269, 0.0003700133701569, 0.0003732156202174, 0.0003765057187796, 0.0003792221402013, 0.0003808312454691, 0.0003809532823142, 0.0003793850249056, 0.0003760997975641, 0.0003712271342978, 0.0003650161707134, 0.0003577882620624, 0.0003498852086683, 0.0003416197863703, 0.0003332376271506, 0.0003248847743216, 0.000316571076895, 0.0003082240919823, 0.000299718209103, 0.0002909068927259, 0.0002816537490065, 0.0002718581999043, 0.0002614730577455, 0.0002505129612992, 0.0002390541874484, 0.000227226733809, 0.0002152125615557, 0.0002032540693545, 0.000191563357345, 0.0001803436085911, 0.0001697762476199, 0.0001600100900213, 0.0001511533644314, 0.0001432694084491, 0.0001363765158099, 0.000130451896073, 0.0001254390878297, 0.0001212709828962, 0.0001178865881215, 0.000115118472352, 0.0001128717150792, 0.0001110576744692, 0.0001095949764672, 0.0001084097232688, 0.0001074353718416, 0.0001066124307065, 0.0001058878919967, 0.0001052142221258, 0.0001045478123075, 0.0001038443801006, 0.0001030532345566, 0.0001021351596592, 0.0001010506512884, 9.976659114952e-05, 9.826139511613e-05, 9.652992357458e-05, 9.458694246394e-05, 9.246817281816e-05, 9.022841480818e-05, 8.793679139432e-05, 8.566972855832e-05, 8.351081283391e-05, 8.153567266231e-05, 7.978274038192e-05, 7.82768256675e-05, 7.702416019445e-05, 7.60150948916e-05, 7.522799513569e-05, 7.463358718986e-05, 7.419911779014e-05, 7.389186027154e-05, 7.368169969286e-05, 7.354272329372e-05, 7.345582695634e-05, 7.340229333053e-05, 7.33695131531e-05, 7.335004981457e-05, 7.333886359444e-05, 7.333266851604e-05, 7.332941662447e-05, 7.332791402293e-05, 7.332756206156e-05, 7.332821397939e-05, 7.333014049372e-05, 7.333410571983e-05, 7.334208270422e-05, 7.335724378726e-05, 7.338468614674e-05, 7.343270240715e-05, 7.351397249013e-05, 7.364708436318e-05, 7.385814098592e-05, 7.418220757992e-05, 7.466424135863e-05, 7.535904721799e-05, 7.632974068871e-05, 7.764420004777e-05, 7.941049960123e-05, 8.165516492327e-05, 8.439427419257e-05, 8.761133806326e-05, 9.124336911162e-05, 9.517751706227e-05, 9.92543405525e-05, 0.0001032786008757, 0.0001070373080865, 0.0001103234351474, 0.00011296241428, 0.0001148372703718, 0.0001158354066892, 0.0001161094440039, 0.0001158034324568, 0.0001151021049848, 0.0001141951413358, 0.0001132396827151, 0.0001123274083994, 0.0001114618593891, 0.0001105502167437, 0.0001094116146648, 0.0001078015380779, 0.0001054349550366, 0.0001019650336177, 9.730605938155e-05, 9.141814396507e-05, 8.438164737928e-05, 7.63891644357e-05, 6.772271803831e-05, 5.87205711454e-05, 4.973911720283e-05, 4.111548078588e-05, 3.313583113511e-05, 2.601311740503e-05, 1.990478276854e-05, 1.489676318952e-05, 1.086836964371e-05, 7.725578318749e-06, 5.347211792525e-06, 3.601433167917e-06, 2.358795691726e-06, 1.50137333228e-06, 9.280994125776e-07, 5.568583236979e-07, 3.241106075027e-07, 1.828998816054e-07, 1.014316781152e-07, 5.572103403901e-08, 2.97257804377e-08, 1.538623332105e-08, 7.721005531286e-09, 3.753690160067e-09, 1.766967240329e-09, 8.049443368357e-10, 3.547216691783e-10, 1.511620053075e-10, 6.227392427541e-11, 2.47957454726e-11, 1.000967822995e-11, 4.048585252329e-12, 1.575798512987e-12, 5.903372895727e-13, 2.129111708544e-13, 7.394259424517e-14, 2.473368187846e-14, 7.970238442525e-15, 2.474622598257e-15, 7.403245058501e-16, 2.131331059194e-16, 5.872170165254e-17, 1.801624810325e-17, 5.240743554877e-18, 1.348840669733e-18, 2.188968747804e-19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9.177432000749e-20, 2.578538045612e-20, 0, 0, 0, 0, 0, 0, 0, 1.666497179045e-20, 1.890645040209e-19, 1.532171448124e-20, 0, 0, 0, 0, 2.698505786142e-20, 3.179479237038e-20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6.061318613794e-20, 5.694651432568e-20, 0, 3.319602647648e-20, 8.436367398714e-20, 0, 0, 0, 0, 0, 0, 9.419334093912e-20, 2.307055327202e-19, 2.416523707145e-19]
+    }
+  ],
+  "lead_bandwidth": 9.205183811212,
+  "lead_limit": 800
+}</script>
+  <script>'use strict';
+
+const dades = JSON.parse(document.getElementById('dataset').textContent);
+const franges = ['0–7', '8–30', '31–90', '91–180', '181–365', '>365'];
+const hotels = ['City Hotel', 'Resort Hotel'];
+const diposits = ['No Deposit', 'Non Refund', 'Refundable'];
+const nomsHotels = { 'City Hotel': 'Lisboa', 'Resort Hotel': 'Algarve' };
+const nomsDiposits = { 'No Deposit': 'Sense dipòsit', 'Non Refund': 'Non Refund', 'Refundable': 'Refundable' };
+const colorCancel = '#a84828';
+const colorNoCancel = '#b7cfdc';
+const colorOriginal = '#1c587c';
+const formatNombre = new Intl.NumberFormat('ca-ES');
+const formatDecimal = new Intl.NumberFormat('ca-ES', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const formatPercentatge = new Intl.NumberFormat('ca-ES', {
+  style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1
+});
+
+const selectorHotel = document.getElementById('hotel');
+const selectorDiposit = document.getElementById('deposit');
+const selectorSegment = document.getElementById('segment');
+
+function percentatge(valor) { return formatPercentatge.format(valor); }
+function nombre(valor) { return formatNombre.format(valor); }
+function coord(valor) { return Number(valor.toFixed(3)); }
+function escaparHTML(text) {
+  const caracters = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(text).replace(/[&<>"']/g, caracter => caracters[caracter]);
+}
+
+function textSVG(x, y, text, opcions = {}) {
+  const { mida = 16, color = '#233b4c', ancora = 'start', pes = 400, halo = false } = opcions;
+  return `<text x="${coord(x)}" y="${coord(y)}" font-family="Segoe UI, sans-serif"
+    font-size="${mida}" fill="${color}" text-anchor="${ancora}" font-weight="${pes}"
+    ${halo ? 'stroke="white" stroke-width="4" paint-order="stroke" stroke-linejoin="round"' : ''}>${escaparHTML(text)}</text>`;
+}
+
+function svg(id, altura, contingut, titol, descripcio) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 ${altura}" width="960" height="${altura}"
+    role="img" aria-labelledby="${id}-title ${id}-desc" data-chart="${id}">
+    <title id="${id}-title">${escaparHTML(titol)}</title>
+    <desc id="${id}-desc">${escaparHTML(descripcio)}</desc>
+    <rect width="960" height="${altura}" fill="white"/>${contingut}</svg>`;
+}
+
+function eixPercentatges(esquerra, dreta, y, iniciY) {
+  let contingut = '';
+  for (const taxa of [0, .25, .5, .75, 1]) {
+    const x = esquerra + taxa * (dreta - esquerra);
+    contingut += `<line x1="${x}" x2="${x}" y1="${iniciY}" y2="${y}" stroke="#dde4e9"/>`;
+    contingut += textSVG(x, y + 24, `${taxa * 100} %`, { ancora: 'middle', mida: 15 });
+  }
+  return contingut;
+}
+
+function taula(titol, capcaleres, files) {
+  return `<table><caption>${escaparHTML(titol)}</caption>
+    <thead><tr>${capcaleres.map(c => `<th scope="col">${escaparHTML(c)}</th>`).join('')}</tr></thead>
+    <tbody>${files.map(fila => `<tr>${fila.map((valor, i) =>
+      i === 0 ? `<th scope="row">${escaparHTML(valor)}</th>` : `<td>${escaparHTML(valor)}</td>`
+    ).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function marimekko() {
+  const ample = 800, altura = 310, esquerra = 90, superior = 30, separacio = 6;
+  let contingut = '';
+  for (const taxa of [0, .25, .5, .75, 1]) {
+    const y = superior + altura * (1 - taxa);
+    contingut += textSVG(76, y + 5, `${taxa * 100} %`, { ancora: 'end', mida: 15 });
+  }
+  let x = esquerra;
+  for (const hotel of hotels) {
+    const fila = dades.hotel.find(d => d.hotel === hotel);
+    const w = (ample - separacio) * fila.n / dades.n;
+    const hCancel = altura * fila.rate;
+    const yCancel = superior + altura - hCancel;
+    const descripcio = `${nomsHotels[hotel]}: ${nombre(fila.canceled)} cancel·lades de ${nombre(fila.n)} reserves, ${percentatge(fila.rate)}.`;
+    contingut += `<g data-hotel="${hotel}" data-n="${fila.n}" data-canceled="${fila.canceled}">
+      <title>${escaparHTML(descripcio)}</title>
+      <rect x="${coord(x)}" y="${superior}" width="${coord(w)}" height="${coord(altura - hCancel)}" fill="${colorNoCancel}"/>
+      <rect x="${coord(x)}" y="${coord(yCancel)}" width="${coord(w)}" height="${coord(hCancel)}" fill="${colorCancel}"/>
+      ${textSVG(x + w / 2, yCancel + hCancel / 2 + 5, percentatge(fila.rate), { ancora: 'middle', color: 'white', mida: 23, pes: 600 })}
+      ${textSVG(x + w / 2, superior + altura + 34, nomsHotels[hotel], { ancora: 'middle', pes: 600 })}
+      ${textSVG(x + w / 2, superior + altura + 59, `n = ${nombre(fila.n)}`, { ancora: 'middle', mida: 15 })}
+      </g>`;
+    x += w + separacio;
+  }
+  contingut += textSVG(90, 432, 'L’amplada compara el volum; les altures comparen les proporcions.', { mida: 15 });
+  document.getElementById('hotel-chart').innerHTML = svg('mosaic', 455, contingut,
+    'Marimekko per hotel', 'L’àrea de cada rectangle és proporcional al seu nombre de reserves. La part fosca representa les cancel·lades.');
+  document.getElementById('hotel-table').innerHTML = taula('Reserves per hotel',
+    ['Hotel', 'Cancel·lades', 'No cancel·lades', 'Total', 'Taxa'], hotels.map(hotel => {
+      const d = dades.hotel.find(fila => fila.hotel === hotel);
+      return [nomsHotels[hotel], nombre(d.canceled), nombre(d.n - d.canceled), nombre(d.n), percentatge(d.rate)];
+    }));
+}
+
+function violins() {
+  const esquerra = 230, dreta = 908;
+  const escalaX = dies => esquerra + dies / dades.lead_limit * (dreta - esquerra);
+  const files = hotels.flatMap(hotel => [0, 1].map(status =>
+    dades.lead_distributions.find(d => d.hotel === hotel && d.canceled === status)));
+  let contingut = '';
+  for (let dies = 0; dies <= dades.lead_limit; dies += 100) {
+    const x = escalaX(dies);
+    contingut += `<line x1="${coord(x)}" x2="${coord(x)}" y1="30" y2="420" stroke="#e1e7eb"/>`;
+    contingut += textSVG(x, 450, String(dies), { ancora: 'middle', mida: 15 });
+  }
+  files.forEach((d, index) => {
+    const y = 81 + index * 94;
+    const maximDensitat = Math.max(...d.density);
+    const densitatEn = valor => {
+      const i = Math.min(d.x.length - 2, Math.max(0, d.x.findIndex(x => x >= valor) - 1));
+      const pes = (valor - d.x[i]) / (d.x[i + 1] - d.x[i]);
+      return d.density[i] + pes * (d.density[i + 1] - d.density[i]);
+    };
+    const punts = [{ x: d.min, density: densitatEn(d.min) },
+      ...d.x.map((x, i) => ({ x, density: d.density[i] })).filter(p => p.x > d.min && p.x < d.max),
+      { x: d.max, density: densitatEn(d.max) }];
+    const dalt = punts.map(p => `${coord(escalaX(p.x))},${coord(y - 36 * p.density / maximDensitat)}`);
+    const baix = punts.map(p => `${coord(escalaX(p.x))},${coord(y + 36 * p.density / maximDensitat)}`).reverse();
+    const estat = d.canceled ? 'Cancel·lades' : 'No cancel·lades';
+    const color = d.canceled ? colorCancel : '#5187a4';
+    const descripcio = `${nomsHotels[d.hotel]}, ${estat.toLowerCase()}: mediana ${d.median} dies; n = ${nombre(d.n)}.`;
+    contingut += `<g data-hotel="${d.hotel}" data-status="${d.canceled}" data-median="${d.median}" data-max="${d.max}" data-n="${d.n}">
+      <title>${escaparHTML(descripcio)}</title>
+      <path d="M${dalt.join(' L')} L${baix.join(' L')} Z" fill="${color}" fill-opacity=".68" stroke="${color}" stroke-width="1"/>
+      <line x1="${coord(escalaX(d.q25))}" x2="${coord(escalaX(d.q75))}" y1="${y}" y2="${y}" stroke="#182b38" stroke-width="4"/>
+      <circle cx="${coord(escalaX(d.median))}" cy="${y}" r="5" fill="white" stroke="#182b38" stroke-width="2"/>
+      ${textSVG(12, y - 12, `${nomsHotels[d.hotel]}: ${estat.toLowerCase()}`, { mida: 16 })}
+      ${textSVG(12, y + 11, `n = ${nombre(d.n)}`, { mida: 14, color: '#526575' })}
+      ${textSVG(escalaX(d.median), y + 47, `${nombre(d.median)} dies`, { ancora: 'middle', mida: 14, pes: 600 })}
+      </g>`;
+  });
+  contingut += textSVG((esquerra + dreta) / 2, 487, 'Antelació de la reserva (dies)', { ancora: 'middle' });
+  document.getElementById('lead-chart').innerHTML = svg('violins', 510, contingut,
+    'Antelació per hotel i estat', 'Quatre densitats amb el mateix eix de dies i amplada màxima normalitzada per grup. Els segments mostren l’interval interquartílic i els punts, les medianes.');
+  document.getElementById('lead-table').innerHTML = taula('Resum de l’antelació, en dies',
+    ['Hotel i estat', 'Reserves', 'Percentil 25', 'Mediana', 'Percentil 75'], files.map(d =>
+      [`${nomsHotels[d.hotel]}, ${d.canceled ? 'cancel·lades' : 'no cancel·lades'}`, nombre(d.n), nombre(d.q25), nombre(d.median), nombre(d.q75)]));
+}
+
+function colorTaxa(taxa) {
+  const paleta = ['#f7fbff', '#c6dbef', '#6baed6', '#2171b5', '#08306b'];
+  const posicio = Math.min(3.999999, Math.max(0, taxa) * 4);
+  const i = Math.floor(posicio), pes = posicio - i;
+  const canals = hex => [1, 3, 5].map(pos => parseInt(hex.slice(pos, pos + 2), 16));
+  const a = canals(paleta[i]), b = canals(paleta[i + 1]);
+  return '#' + a.map((v, j) => Math.round(v + pes * (b[j] - v)).toString(16).padStart(2, '0')).join('');
+}
+
+function colorText(fons) {
+  const canals = [1, 3, 5].map(pos => parseInt(fons.slice(pos, pos + 2), 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  const llum = .2126 * canals[0] + .7152 * canals[1] + .0722 * canals[2];
+  return llum < .179 ? '#ffffff' : '#000000';
+}
+
+// Recalcular a partir dels recomptes evita fer mitjanes de percentatges.
+function resum(files, franja, hotel) {
+  const seleccio = files.filter(fila => fila.lead_band === franja && (!hotel || fila.hotel === hotel));
+  const n = seleccio.reduce((total, fila) => total + fila.n, 0);
+  const canceled = seleccio.reduce((total, fila) => total + fila.canceled, 0);
+  return { n, canceled, rate: n ? canceled / n : null };
+}
+
+function mapaCalor(files, hotelsVisibles) {
+  const grups = hotelsVisibles.length > 1 ? [{ label: 'Conjunt', hotel: null }] : [];
+  grups.push(...hotelsVisibles.map(hotel => ({ label: nomsHotels[hotel], hotel })));
+  const esquerra = 150, superior = 64, ample = 125, alt = 86;
+  let contingut = '';
+  const detall = [];
+  franges.forEach((franja, columna) => {
+    contingut += textSVG(esquerra + columna * ample + ample / 2, 36, franja, { ancora: 'middle', pes: 600 });
+  });
+  grups.forEach((grup, fila) => {
+    const y = superior + fila * alt;
+    contingut += textSVG(128, y + 45, grup.label, { ancora: 'end', pes: 600 });
+    franges.forEach((franja, columna) => {
+      const d = resum(files, franja, grup.hotel);
+      const x = esquerra + columna * ample;
+      const fons = d.n ? colorTaxa(d.rate) : '#f1f3f5';
+      const petit = d.n > 0 && d.n < 100;
+      const descripcio = `${grup.label}, ${franja} dies: ${d.n ? percentatge(d.rate) : 'sense dades'}; ${nombre(d.canceled)} de ${nombre(d.n)} reserves.`;
+      contingut += `<g data-row="${grup.label}" data-band="${franja}" data-n="${d.n}" data-canceled="${d.canceled}" data-rate="${d.rate ?? ''}">
+        <title>${escaparHTML(descripcio)}</title>
+        <rect x="${x + 3}" y="${y + 3}" width="${ample - 6}" height="${alt - 6}" rx="2" fill="${fons}"
+          stroke="${petit ? colorText(fons) : '#d4dee6'}" stroke-width="${petit ? 2 : 1}" ${petit ? 'stroke-dasharray="5 4"' : ''}/>
+        ${textSVG(x + ample / 2, y + 34, d.n ? percentatge(d.rate) : 'Sense dades', { ancora: 'middle', mida: d.n ? 20 : 16, pes: 600, color: d.n ? colorText(fons) : '#586775' })}
+        ${textSVG(x + ample / 2, y + 61, `n = ${nombre(d.n)}${petit ? '*' : ''}`, { ancora: 'middle', mida: 14, color: d.n ? colorText(fons) : '#586775' })}
+        </g>`;
+      detall.push({ ...d, label: grup.label, franja });
+    });
+  });
+  const yLlegenda = superior + grups.length * alt + 36;
+  contingut += '<defs><linearGradient id="taxa-gradient">' + [0, .25, .5, .75, 1]
+    .map(t => `<stop offset="${100 * t}%" stop-color="${colorTaxa(t)}"/>`).join('') + '</linearGradient></defs>';
+  contingut += `<rect x="150" y="${yLlegenda}" width="360" height="15" fill="url(#taxa-gradient)" stroke="#c6d0d9"/>`;
+  [0, .25, .5, .75, 1].forEach(t => {
+    contingut += textSVG(150 + 360 * t, yLlegenda + 38, `${100 * t} %`, { ancora: 'middle', mida: 14 });
+  });
+  contingut += textSVG(560, yLlegenda + 15, 'Color: taxa de cancel·lació', { mida: 15 });
+  contingut += textSVG(150, yLlegenda + 76, '* Base petita (n < 100). La fila Conjunt ja inclou els dos hotels.', { mida: 14 });
+  document.getElementById('explore-chart').innerHTML = svg('heatmap', yLlegenda + 100, contingut,
+    'Mapa de calor del perfil seleccionat', 'Les columnes són franges d’antelació. Les files comparen el conjunt i els hotels visibles. La intensitat del blau representa la taxa entre 0 i 100 %.');
+  return detall;
+}
+
+function rutesAlluvials(files) {
+  const agrupat = new Map();
+  for (const fila of files) {
+    for (const status of [0, 1]) {
+      const n = status ? fila.canceled : fila.n - fila.canceled;
+      if (!n) continue;
+      const clau = `${fila.lead_band}|${fila.deposit_type}|${status}`;
+      if (!agrupat.has(clau)) agrupat.set(clau, { franja: fila.lead_band, diposit: fila.deposit_type, status, n: 0 });
+      agrupat.get(clau).n += n;
+    }
+  }
+  return [...agrupat.values()].sort((a, b) => franges.indexOf(a.franja) - franges.indexOf(b.franja) ||
+    diposits.indexOf(a.diposit) - diposits.indexOf(b.diposit) || a.status - b.status);
+}
+
+function etiquetesSeparades(nodes, minim, maxim) {
+  const posicions = nodes.map(node => node.y + node.h / 2);
+  for (let i = 0; i < posicions.length; i++) posicions[i] = Math.max(posicions[i], i ? posicions[i - 1] + 37 : minim);
+  for (let i = posicions.length - 1; i >= 0; i--) posicions[i] = Math.min(posicions[i], i === posicions.length - 1 ? maxim : posicions[i + 1] - 37);
+  return posicions;
+}
+
+function alluvial(files) {
+  const rutes = rutesAlluvials(files);
+  const total = rutes.reduce((suma, ruta) => suma + ruta.n, 0);
+  if (!total) {
+    document.getElementById('flow-chart').innerHTML = svg('alluvial', 150,
+      textSVG(30, 75, 'No hi ha reserves amb aquesta combinació de filtres.'), 'Diagrama sense dades', 'No es calcula cap flux amb una base buida.');
+    document.getElementById('flow-table').innerHTML = '<p>No hi ha reserves.</p>';
+    return;
+  }
+  const superior = 65, altura = 420, gap = 12, ampleNode = 18;
+  const camps = ['franja', 'diposit', 'status'];
+  const ordres = [franges, diposits, [0, 1]];
+  const xs = [130, 460, 790];
+  const actius = ordres.map((ordre, i) => ordre.filter(valor => rutes.some(ruta => ruta[camps[i]] === valor)));
+  const escala = (altura - (Math.max(...actius.map(a => a.length)) - 1) * gap) / total;
+  const columnes = actius.map((ordre, i) => {
+    let y = superior;
+    return ordre.map(valor => {
+      const n = rutes.filter(ruta => ruta[camps[i]] === valor).reduce((suma, ruta) => suma + ruta.n, 0);
+      const node = { valor, n, y, h: n * escala, cursor: y, x: xs[i] };
+      y += node.h + gap;
+      return node;
+    });
+  });
+  let bandes = '';
+  for (const ruta of rutes) {
+    const punts = columnes.map((nodes, i) => {
+      const node = nodes.find(n => n.valor === ruta[camps[i]]);
+      const y = node.cursor;
+      node.cursor += ruta.n * escala;
+      return { x: node.x, y };
+    });
+    const h = ruta.n * escala;
+    const descripcio = `${ruta.franja} dies, ${nomsDiposits[ruta.diposit]}, ${ruta.status ? 'cancel·lades' : 'no cancel·lades'}: ${nombre(ruta.n)} reserves.`;
+    let cami = '';
+    for (let i = 0; i < 2; i++) {
+      const a = punts[i], b = punts[i + 1], x1 = a.x + ampleNode, x2 = b.x, mig = (x1 + x2) / 2;
+      cami += `<path d="M${coord(x1)},${coord(a.y)} C${coord(mig)},${coord(a.y)} ${coord(mig)},${coord(b.y)} ${coord(x2)},${coord(b.y)}
+        L${coord(x2)},${coord(b.y + h)} C${coord(mig)},${coord(b.y + h)} ${coord(mig)},${coord(a.y + h)} ${coord(x1)},${coord(a.y + h)} Z"/>`;
+    }
+    bandes += `<g class="flow" data-n="${ruta.n}" data-status="${ruta.status}" data-band="${ruta.franja}" data-deposit="${ruta.diposit}"
+      fill="${ruta.status ? colorCancel : '#6b9ab2'}" fill-opacity="${ruta.status ? .52 : .28}"><title>${escaparHTML(descripcio)}</title>${cami}</g>`;
+  }
+  let nodesSVG = '';
+  columnes.forEach((nodes, columna) => {
+    const labels = etiquetesSeparades(nodes, superior + 15, superior + altura - 12);
+    nodes.forEach((node, i) => {
+      const etiqueta = columna === 0 ? `${node.valor} dies` : columna === 1 ? nomsDiposits[node.valor] : node.valor ? 'Cancel·lades' : 'No cancel·lades';
+      const textX = columna === 0 ? node.x - 15 : node.x + ampleNode + 13;
+      const ancora = columna === 0 ? 'end' : 'start';
+      const extrem = columna === 0 ? node.x - 5 : node.x + ampleNode + 5;
+      nodesSVG += `<g data-column="${columna}" data-value="${node.valor}" data-n="${node.n}" data-height="${node.h}">
+        <rect x="${node.x}" y="${coord(node.y)}" width="${ampleNode}" height="${coord(node.h)}" fill="#435c6d"/>
+        <line x1="${extrem}" x2="${textX}" y1="${coord(node.y + node.h / 2)}" y2="${coord(labels[i])}" stroke="#7c8e9b"/>
+        ${textSVG(textX, labels[i] - 3, etiqueta, { ancora, mida: 15, pes: 600, halo: true })}
+        ${textSVG(textX, labels[i] + 17, nombre(node.n), { ancora, mida: 14, halo: true })}</g>`;
+    });
+  });
+  const capcaleres = ['Antelació', 'Dipòsit registrat', 'Resultat'].map((t, i) => textSVG(xs[i] + 9, 28, t, { ancora: 'middle', pes: 600 })).join('');
+  const peu = textSVG(30, 530, `Gruix proporcional a les reserves. Total seleccionat: ${nombre(total)}.`, { mida: 15 });
+  document.getElementById('flow-chart').innerHTML = svg('alluvial', 555, capcaleres + bandes + nodesSVG + peu,
+    'Relació entre antelació, dipòsit i cancel·lació', 'Les bandes uneixen atributs de les mateixes reserves i conserven el seu recompte en les tres columnes.');
+  document.getElementById('flow-table').innerHTML = taula('Cada fila representa una banda completa',
+    ['Antelació', 'Dipòsit', 'Resultat', 'Reserves'], rutes.map(ruta =>
+      [`${ruta.franja} dies`, nomsDiposits[ruta.diposit], ruta.status ? 'Cancel·lades' : 'No cancel·lades', nombre(ruta.n)]));
+}
+
+function sensibilitat() {
+  const esquerra = 155, dreta = 748, escalaX = taxa => esquerra + taxa * (dreta - esquerra);
+  let contingut = eixPercentatges(esquerra, dreta, 458, 38);
+  const detall = [];
+  franges.forEach((franja, index) => {
+    const original = dades.sensitivity.find(d => d.cohort === 'Original' && d.lead_band === franja);
+    const sense = dades.sensitivity.find(d => d.cohort === 'Sense files idèntiques' && d.lead_band === franja);
+    const x1 = escalaX(original.rate), x2 = escalaX(sense.rate), y = 72 + 65 * index;
+    const canvi = (sense.rate - original.rate) * 100;
+    const canviText = `${canvi < 0 ? '−' : '+'}${formatDecimal.format(Math.abs(canvi))} pp`;
+    contingut += `<g data-band="${franja}" data-original="${original.rate}" data-dedup="${sense.rate}">
+      <title>${escaparHTML(`${franja} dies: ${percentatge(original.rate)} amb totes les files i ${percentatge(sense.rate)} sense files idèntiques.`)}</title>
+      ${textSVG(130, y + 5, `${franja} dies`, { ancora: 'end' })}
+      <line x1="${coord(x1)}" x2="${coord(x2)}" y1="${y}" y2="${y}" stroke="#8196a6" stroke-width="3"/>
+      <circle cx="${coord(x1)}" cy="${y}" r="5.5" fill="${colorOriginal}"/>
+      <path d="M${coord(x2)},${y - 6} l6,6 l-6,6 l-6,-6 Z" fill="white" stroke="#3f4850" stroke-width="2"/>
+      ${textSVG(x1, y - 13, percentatge(original.rate), { ancora: 'middle', color: colorOriginal, mida: 14 })}
+      ${textSVG(x2, y + 25, percentatge(sense.rate), { ancora: 'middle', color: '#3f4850', mida: 14 })}
+      ${textSVG(806, y + 5, canviText, { mida: 16 })}</g>`;
+    detall.push([`${franja} dies`, nombre(original.n), percentatge(original.rate), nombre(sense.n), percentatge(sense.rate), canviText]);
+  });
+  contingut += textSVG(805, 28, 'Canvi de taxa', { mida: 15, pes: 600 });
+  contingut += textSVG(450, 520, 'Taxa de cancel·lació; canvi expressat en punts percentuals (pp)', { ancora: 'middle', mida: 15 });
+  document.getElementById('sensitivity-chart').innerHTML = svg('dumbbell', 545, contingut,
+    'Sensibilitat a les files idèntiques', 'Cada segment uneix dues taxes calculades sobre la mateixa franja amb dos criteris diferents sobre les files.');
+  document.getElementById('sensitivity-table').innerHTML = taula('Comparació dels dos criteris',
+    ['Antelació', 'n original', 'Taxa original', 'n sense idèntiques', 'Taxa sense idèntiques', 'Canvi'], detall);
+}
+
+function filesFiltrades() {
+  return dades.cube.filter(fila =>
+    (selectorHotel.value === 'all' || fila.hotel === selectorHotel.value) &&
+    (selectorDiposit.value === 'all' || fila.deposit_type === selectorDiposit.value) &&
+    (selectorSegment.value === 'all' || fila.market_segment === selectorSegment.value));
+}
+
+function actualitzar() {
+  const files = filesFiltrades();
+  const hotelsVisibles = hotels.filter(hotel => selectorHotel.value === 'all' || hotel === selectorHotel.value);
+  const detall = mapaCalor(files, hotelsVisibles);
+  alluvial(files);
+  const perfil = [selectorHotel, selectorDiposit, selectorSegment]
+    .map(selector => selector.options[selector.selectedIndex].textContent).join('; ');
+  const n = files.reduce((total, fila) => total + fila.n, 0);
+  document.getElementById('profile').textContent = `${perfil}. n = ${nombre(n)}`;
+  let text;
+  if (!n) {
+    text = '<p>No hi ha reserves amb aquesta combinació de filtres. Prova un altre perfil.</p>';
+  } else {
+    const comparacio = [franges[0], franges[4], franges[5]].map(franja => {
+      const d = resum(files, franja);
+      return `${franja} dies: ${d.n ? percentatge(d.rate) : 'sense dades'} (n = ${nombre(d.n)})`;
+    }).join('; ');
+    text = `<p>En el conjunt seleccionat, ${comparacio}.</p>`;
+  }
+  if (selectorHotel.value === 'all' && selectorDiposit.value === 'No Deposit' && selectorSegment.value === 'all') {
+    text += '<p>La taxa baixa després dels 365 dies, fins al 20,6 %. El mapa de calor mostra aquesta excepció.</p>';
+  }
+  if (selectorHotel.value === 'all' && selectorSegment.value === 'Online TA' && selectorDiposit.value === 'all') {
+    text += '<p>En 181–365 dies, l’Algarve supera Lisboa. Aquí s’inverteix l’ordre de la comparació global.</p>';
+  }
+  if (detall.some(d => d.n > 0 && d.n < 100)) text += '<p class="warning">Les cel·les amb n < 100 s’han marcat amb un contorn discontinu. Els seus percentatges es basen en poques reserves.</p>';
+  document.getElementById('readout').innerHTML = text;
+  document.getElementById('profile-table').innerHTML = taula('Total conjunt i desglossament per hotel; les files no se sumen',
+    ['Grup', 'Antelació', 'Cancel·lades', 'Total n', 'Taxa'], detall.map(d =>
+      [d.label, `${d.franja} dies`, nombre(d.canceled), nombre(d.n), d.n ? percentatge(d.rate) : 'Sense dades']));
+}
+
+function seleccionarExemple(diposit, segment) {
+  selectorHotel.value = 'all'; selectorDiposit.value = diposit; selectorSegment.value = segment;
+  actualitzar();
+}
+
+document.getElementById('global-rate').textContent = percentatge(dades.rate);
+marimekko();
+violins();
+sensibilitat();
+for (const segment of [...new Set(dades.cube.map(fila => fila.market_segment))].sort()) {
+  const opcio = document.createElement('option'); opcio.value = segment; opcio.textContent = segment;
+  selectorSegment.append(opcio);
+}
+for (const selector of [selectorHotel, selectorDiposit, selectorSegment]) selector.addEventListener('change', actualitzar);
+document.getElementById('preset-no').addEventListener('click', () => seleccionarExemple('No Deposit', 'all'));
+document.getElementById('preset-online').addEventListener('click', () => seleccionarExemple('all', 'Online TA'));
+document.getElementById('reset').addEventListener('click', () => seleccionarExemple('all', 'all'));
+actualitzar();</script>
+</body>
+</html>

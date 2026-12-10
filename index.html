@@ -323,23 +323,8 @@ noscript { display: block; margin-top: 30px !important; }
       S’ha utilitzat el CSV facilitat amb l’activitat. Els càlculs s’han fet en R.
     </p>
     <p>
-      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi, decisions de disseny i bibliografia</a><br>
-      <a href="data/cub_narrativa.csv" download>Descarregar la taula agregada dels gràfics</a>
+      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi, decisions de disseny i bibliografia</a>
     </p>
-    <details>
-      <summary>Notes sobre els càlculs</summary>
-      <ul>
-        <li>La taxa divideix les reserves amb <code>is_canceled = 1</code> pel total del grup. Inclou els estats Canceled i No-Show.</li>
-        <li>L’anàlisi principal utilitza les 119.390 files originals. L’hotel, l’antelació i l’indicador de cancel·lació no tenen valors absents.</li>
-        <li>Les franges d’antelació tenen amplades diferents. Es representen com a categories ordenades.</li>
-        <li>Els violins es calculen amb densitats de nucli gaussià, una amplada de banda comuna i reflexió al límit de zero dies. Els quartils es calculen sobre les dades originals, sense suavitzar.</li>
-        <li>El marimekko i el diagrama al·luvial utilitzen recomptes. El mapa de calor i els punts aparellats utilitzen taxes. L’amplada dels violins representa densitat, no volum.</li>
-        <li>Els filtres recalculen el total i les cancel·lacions de cada grup. S’avisa quan n és inferior a 100 i s’indica quan no hi ha dades.</li>
-        <li>Alguns atributs de les reserves poden haver canviat durant la seva gestió. L’article original explica aquest procés.</li>
-        <li>La comparació sense files idèntiques conserva la primera fila de cada combinació de les 32 columnes originals.</li>
-        <li>La cobertura temporal va de l’1 de juliol de 2015 al 31 d’agost de 2017. Només el 2016 és un any complet.</li>
-      </ul>
-    </details>
   </footer>
 
   <script id="dataset" type="application/json">{

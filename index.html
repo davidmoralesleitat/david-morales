@@ -28,7 +28,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visib
 .skip:focus { top: 10px; }
 header { padding-top: 56px !important; }
 .assignment { color: var(--muted); font-size: .9rem; margin-bottom: 20px; }
-h1 { max-width: 820px; font-size: 2.8rem; line-height: 1.18; font-weight: 650; margin: 0 0 24px; }
+h1 { max-width: 820px; font-size: 2.8rem; line-height: 1.18; font-weight: 500; margin: 0 0 24px; }
 .intro { font-size: 1.15rem; max-width: 880px; }
 .source-note, .note { font-size: .88rem; color: var(--muted); }
 .source-note { margin: 20px 0 28px; }
@@ -36,11 +36,11 @@ nav { display: flex; flex-wrap: wrap; gap: 12px 24px; padding: 18px 0; border-to
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 section { padding: 44px 0 32px; border-bottom: 1px solid var(--line); }
-h2 { font-size: 1.55rem; line-height: 1.35; font-weight: 650; margin: 0 0 20px; }
+h2 { font-size: 1.55rem; line-height: 1.35; font-weight: 500; margin: 0 0 20px; }
 p { margin: 0 0 18px; max-width: 95ch; }
-strong { font-weight: 650; }
+strong, b { font-weight: 400; }
 figure { margin: 34px 0; }
-figcaption { font-size: 1.05rem; font-weight: 650; }
+figcaption { font-size: 1.05rem; font-weight: 500; }
 .chart-note { color: var(--muted); font-size: .9rem; margin: 5px 0 20px; }
 .note { margin-top: 24px; }
 .chart-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
@@ -54,7 +54,7 @@ figcaption { font-size: 1.05rem; font-weight: 650; }
 .legend .dedup { border: 2px solid #3f4850; transform: rotate(45deg); width: 11px; height: 11px; }
 
 .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 30px 0 16px; }
-label { font-size: .85rem; font-weight: 600; }
+label { font-size: .85rem; font-weight: 400; }
 select {
   display: block;
   width: 100%;
@@ -81,7 +81,7 @@ summary { cursor: pointer; font-size: .9rem; padding: 6px 0; }
 .tablewrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .84rem; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-th { font-weight: 600; }
+th { font-weight: 400; }
 thead { background: #f0f2f4; }
 th:first-child, td:first-child { text-align: left; }
 caption { text-align: left; color: var(--muted); padding: 16px 0 10px; }
@@ -145,13 +145,13 @@ noscript { display: block; margin-top: 30px !important; }
     <section id="hotels">
       <h2>Lisboa té una taxa de cancel·lació més alta</h2>
       <p>
-        En tot el conjunt es cancel·la el <strong id="global-rate">37,0 %</strong>
+        En tot el conjunt es cancel·la el <span id="global-rate">37,0 %</span>
         de les reserves: 44.224 de 119.390. La taxa és del 41,7 % a l’hotel de
         Lisboa i del 27,8 % al de l’Algarve.
       </p>
       <p>
         Les dades corresponen a un hotel de cada zona. Aquesta comparació descriu
-        aquests dos establiments; les diferències entre les seves reserves
+        aquests dos establiments. Les diferències entre les seves reserves
         s’examinen als apartats següents.
       </p>
       <figure>
@@ -163,24 +163,24 @@ noscript { display: block; margin-top: 30px !important; }
       <details><summary>Dades del marimekko</summary><div id="hotel-table" class="tablewrap"></div></details>
       <p class="note">
         L’indicador de cancel·lació inclou 1.207 no presentacions. Cada registre
-        correspon a una reserva; una mateixa persona pot tenir-ne més d’una.
+        correspon a una reserva. Una mateixa persona pot tenir-ne més d’una.
       </p>
     </section>
 
     <section id="patro">
       <h2>Les reserves amb més antelació es cancel·len més sovint</h2>
       <p>
-        Amb 0–7 dies d’antelació, la taxa és del <strong>9,6 %</strong>.
-        Amb 181–365 dies arriba al <strong>55,5 %</strong>. Són 45,8 punts
+        Amb 0–7 dies d’antelació, la taxa és del 9,6 %.
+        Amb 181–365 dies arriba al 55,5 %. Són 45,8 punts
         percentuals de diferència. L’increment també s’observa quan es mira cada
         hotel per separat.
       </p>
       <figure>
         <figcaption>Distribució de l’antelació segons el resultat de la reserva</figcaption>
-        <p class="chart-note">Cada violí mostra una distribució. L’amplada indica on es concentren les reserves; el punt és la mediana i el segment interior va del percentil 25 al 75.</p>
+        <p class="chart-note">Cada violí mostra com es reparteix l’antelació dins d’un grup. Les parts més amples indiquen on es concentren les reserves. El punt marca la mediana i el segment interior va del percentil 25 al 75.</p>
         <div class="legend outcome-legend"><span><i class="canceled"></i>Cancel·lades</span><span><i class="kept"></i>No cancel·lades</span></div>
         <div id="lead-chart" class="chart-scroll" tabindex="0" role="region" aria-label="Violins de l’antelació per hotel i estat de cancel·lació"></div>
-        <p class="note">Els violins comparteixen l’eix de dies i tenen la mateixa amplada màxima, normalitzada per grup. L’àrea no representa el volum; el recompte s’indica a cada fila. Es retallen al rang observat de cada grup. Aquesta distribució descriu l’antelació dins de cada estat; el mapa de calor següent mostra la taxa de cancel·lació dins de cada franja.</p>
+        <p class="note">Els violins comparteixen l’eix de dies i s’ajusten a la mateixa amplada màxima. Per això, l’àrea no representa el nombre de reserves, que s’indica a cada fila. La forma es retalla al rang observat de cada grup. Aquí es compara l’antelació dins de cada estat. Al mapa de calor següent es veurà quina part de cada franja es cancel·la.</p>
       </figure>
       <details><summary>Quartils i nombre de reserves</summary><div id="lead-table" class="tablewrap"></div></details>
       <p>
@@ -195,7 +195,7 @@ noscript { display: block; margin-top: 30px !important; }
       <h2>El dipòsit i el segment introdueixen diferències</h2>
       <p>
         Entre les reserves sense dipòsit, la taxa creix fins als 181–365 dies,
-        però baixa al <strong>20,6 %</strong> quan se superen els 365 dies.
+        però baixa al 20,6 % quan se superen els 365 dies.
         Per tant, l’augment que es veu en el conjunt no es repeteix en totes les
         categories.
       </p>
@@ -268,12 +268,12 @@ noscript { display: block; margin-top: 30px !important; }
       </p>
       <p>
         En aquesta segona versió, la taxa de 181–365 dies passa del
-        <strong>55,5 % al 39,7 %</strong>. Encara és superior a la de 0–7 dies,
+        55,5 % al 39,7 %. Encara és superior a la de 0–7 dies,
         però la diferència és més petita.
       </p>
       <figure>
         <figcaption>Canvi de taxa segons el criteri sobre les files</figcaption>
-        <p class="chart-note">Cada parella de punts correspon a la mateixa franja d’antelació. El segment representa la diferència entre els dos càlculs; no és un interval de confiança.</p>
+        <p class="chart-note">Cada parella de punts correspon a la mateixa franja d’antelació. El segment uneix els dos càlculs i permet veure quant canvia la taxa. No representa un interval de confiança.</p>
         <div class="legend">
           <span><i class="original"></i>Totes les files</span>
           <span><i class="dedup"></i>Sense files idèntiques</span>
@@ -317,12 +317,13 @@ noscript { display: block; margin-top: 30px !important; }
   <footer id="fonts" class="wrap">
     <h2>Font i mètode</h2>
     <p>
-      Antonio, de Almeida i Nunes (2019),
-      <a href="https://doi.org/10.1016/j.dib.2018.11.126">Hotel booking demand datasets</a>.
+      Antonio, N., de Almeida, A. i Nunes, L. (2019).
+      <i>Hotel booking demand datasets</i>. Data in Brief, 22, 41–49.
+      <a href="https://doi.org/10.1016/j.dib.2018.11.126">DOI: 10.1016/j.dib.2018.11.126</a>.
       S’ha utilitzat el CSV facilitat amb l’activitat. Els càlculs s’han fet en R.
     </p>
     <p>
-      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi i memòria de disseny</a><br>
+      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi, decisions de disseny i bibliografia</a><br>
       <a href="data/cub_narrativa.csv" download>Descarregar la taula agregada dels gràfics</a>
     </p>
     <details>
@@ -1961,13 +1962,13 @@ function marimekko() {
       <title>${escaparHTML(descripcio)}</title>
       <rect x="${coord(x)}" y="${superior}" width="${coord(w)}" height="${coord(altura - hCancel)}" fill="${colorNoCancel}"/>
       <rect x="${coord(x)}" y="${coord(yCancel)}" width="${coord(w)}" height="${coord(hCancel)}" fill="${colorCancel}"/>
-      ${textSVG(x + w / 2, yCancel + hCancel / 2 + 5, percentatge(fila.rate), { ancora: 'middle', color: 'white', mida: 23, pes: 600 })}
-      ${textSVG(x + w / 2, superior + altura + 34, nomsHotels[hotel], { ancora: 'middle', pes: 600 })}
+      ${textSVG(x + w / 2, yCancel + hCancel / 2 + 5, percentatge(fila.rate), { ancora: 'middle', color: 'white', mida: 23, pes: 400 })}
+      ${textSVG(x + w / 2, superior + altura + 34, nomsHotels[hotel], { ancora: 'middle', pes: 400 })}
       ${textSVG(x + w / 2, superior + altura + 59, `n = ${nombre(fila.n)}`, { ancora: 'middle', mida: 15 })}
       </g>`;
     x += w + separacio;
   }
-  contingut += textSVG(90, 432, 'L’amplada compara el volum; les altures comparen les proporcions.', { mida: 15 });
+  contingut += textSVG(90, 432, 'L’amplada compara el volum i les altures, les proporcions.', { mida: 15 });
   document.getElementById('hotel-chart').innerHTML = svg('mosaic', 455, contingut,
     'Marimekko per hotel', 'L’àrea de cada rectangle és proporcional al seu nombre de reserves. La part fosca representa les cancel·lades.');
   document.getElementById('hotel-table').innerHTML = taula('Reserves per hotel',
@@ -2003,7 +2004,7 @@ function violins() {
     const baix = punts.map(p => `${coord(escalaX(p.x))},${coord(y + 36 * p.density / maximDensitat)}`).reverse();
     const estat = d.canceled ? 'Cancel·lades' : 'No cancel·lades';
     const color = d.canceled ? colorCancel : '#5187a4';
-    const descripcio = `${nomsHotels[d.hotel]}, ${estat.toLowerCase()}: mediana ${d.median} dies; n = ${nombre(d.n)}.`;
+    const descripcio = `${nomsHotels[d.hotel]}, ${estat.toLowerCase()}: mediana ${d.median} dies, n = ${nombre(d.n)}.`;
     contingut += `<g data-hotel="${d.hotel}" data-status="${d.canceled}" data-median="${d.median}" data-max="${d.max}" data-n="${d.n}">
       <title>${escaparHTML(descripcio)}</title>
       <path d="M${dalt.join(' L')} L${baix.join(' L')} Z" fill="${color}" fill-opacity=".68" stroke="${color}" stroke-width="1"/>
@@ -2011,7 +2012,7 @@ function violins() {
       <circle cx="${coord(escalaX(d.median))}" cy="${y}" r="5" fill="white" stroke="#182b38" stroke-width="2"/>
       ${textSVG(12, y - 12, `${nomsHotels[d.hotel]}: ${estat.toLowerCase()}`, { mida: 16 })}
       ${textSVG(12, y + 11, `n = ${nombre(d.n)}`, { mida: 14, color: '#526575' })}
-      ${textSVG(escalaX(d.median), y + 47, `${nombre(d.median)} dies`, { ancora: 'middle', mida: 14, pes: 600 })}
+      ${textSVG(escalaX(d.median), y + 47, `${nombre(d.median)} dies`, { ancora: 'middle', mida: 14, pes: 400 })}
       </g>`;
   });
   contingut += textSVG((esquerra + dreta) / 2, 487, 'Antelació de la reserva (dies)', { ancora: 'middle' });
@@ -2053,22 +2054,22 @@ function mapaCalor(files, hotelsVisibles) {
   let contingut = '';
   const detall = [];
   franges.forEach((franja, columna) => {
-    contingut += textSVG(esquerra + columna * ample + ample / 2, 36, franja, { ancora: 'middle', pes: 600 });
+    contingut += textSVG(esquerra + columna * ample + ample / 2, 36, franja, { ancora: 'middle', pes: 400 });
   });
   grups.forEach((grup, fila) => {
     const y = superior + fila * alt;
-    contingut += textSVG(128, y + 45, grup.label, { ancora: 'end', pes: 600 });
+    contingut += textSVG(128, y + 45, grup.label, { ancora: 'end', pes: 400 });
     franges.forEach((franja, columna) => {
       const d = resum(files, franja, grup.hotel);
       const x = esquerra + columna * ample;
       const fons = d.n ? colorTaxa(d.rate) : '#f1f3f5';
       const petit = d.n > 0 && d.n < 100;
-      const descripcio = `${grup.label}, ${franja} dies: ${d.n ? percentatge(d.rate) : 'sense dades'}; ${nombre(d.canceled)} de ${nombre(d.n)} reserves.`;
+      const descripcio = `${grup.label}, ${franja} dies: ${d.n ? percentatge(d.rate) : 'sense dades'}, ${nombre(d.canceled)} de ${nombre(d.n)} reserves.`;
       contingut += `<g data-row="${grup.label}" data-band="${franja}" data-n="${d.n}" data-canceled="${d.canceled}" data-rate="${d.rate ?? ''}">
         <title>${escaparHTML(descripcio)}</title>
         <rect x="${x + 3}" y="${y + 3}" width="${ample - 6}" height="${alt - 6}" rx="2" fill="${fons}"
           stroke="${petit ? colorText(fons) : '#d4dee6'}" stroke-width="${petit ? 2 : 1}" ${petit ? 'stroke-dasharray="5 4"' : ''}/>
-        ${textSVG(x + ample / 2, y + 34, d.n ? percentatge(d.rate) : 'Sense dades', { ancora: 'middle', mida: d.n ? 20 : 16, pes: 600, color: d.n ? colorText(fons) : '#586775' })}
+        ${textSVG(x + ample / 2, y + 34, d.n ? percentatge(d.rate) : 'Sense dades', { ancora: 'middle', mida: d.n ? 20 : 16, pes: 400, color: d.n ? colorText(fons) : '#586775' })}
         ${textSVG(x + ample / 2, y + 61, `n = ${nombre(d.n)}${petit ? '*' : ''}`, { ancora: 'middle', mida: 14, color: d.n ? colorText(fons) : '#586775' })}
         </g>`;
       detall.push({ ...d, label: grup.label, franja });
@@ -2164,11 +2165,11 @@ function alluvial(files) {
       nodesSVG += `<g data-column="${columna}" data-value="${node.valor}" data-n="${node.n}" data-height="${node.h}">
         <rect x="${node.x}" y="${coord(node.y)}" width="${ampleNode}" height="${coord(node.h)}" fill="#435c6d"/>
         <line x1="${extrem}" x2="${textX}" y1="${coord(node.y + node.h / 2)}" y2="${coord(labels[i])}" stroke="#7c8e9b"/>
-        ${textSVG(textX, labels[i] - 3, etiqueta, { ancora, mida: 15, pes: 600, halo: true })}
+        ${textSVG(textX, labels[i] - 3, etiqueta, { ancora, mida: 15, pes: 400, halo: true })}
         ${textSVG(textX, labels[i] + 17, nombre(node.n), { ancora, mida: 14, halo: true })}</g>`;
     });
   });
-  const capcaleres = ['Antelació', 'Dipòsit registrat', 'Resultat'].map((t, i) => textSVG(xs[i] + 9, 28, t, { ancora: 'middle', pes: 600 })).join('');
+  const capcaleres = ['Antelació', 'Dipòsit registrat', 'Resultat'].map((t, i) => textSVG(xs[i] + 9, 28, t, { ancora: 'middle', pes: 400 })).join('');
   const peu = textSVG(30, 530, `Gruix proporcional a les reserves. Total seleccionat: ${nombre(total)}.`, { mida: 15 });
   document.getElementById('flow-chart').innerHTML = svg('alluvial', 555, capcaleres + bandes + nodesSVG + peu,
     'Relació entre antelació, dipòsit i cancel·lació', 'Les bandes uneixen atributs de les mateixes reserves i conserven el seu recompte en les tres columnes.');
@@ -2198,8 +2199,8 @@ function sensibilitat() {
       ${textSVG(806, y + 5, canviText, { mida: 16 })}</g>`;
     detall.push([`${franja} dies`, nombre(original.n), percentatge(original.rate), nombre(sense.n), percentatge(sense.rate), canviText]);
   });
-  contingut += textSVG(805, 28, 'Canvi de taxa', { mida: 15, pes: 600 });
-  contingut += textSVG(450, 520, 'Taxa de cancel·lació; canvi expressat en punts percentuals (pp)', { ancora: 'middle', mida: 15 });
+  contingut += textSVG(805, 28, 'Canvi de taxa', { mida: 15, pes: 400 });
+  contingut += textSVG(450, 520, 'Taxa de cancel·lació. Canvi expressat en punts percentuals (pp)', { ancora: 'middle', mida: 15 });
   document.getElementById('sensitivity-chart').innerHTML = svg('dumbbell', 545, contingut,
     'Sensibilitat a les files idèntiques', 'Cada segment uneix dues taxes calculades sobre la mateixa franja amb dos criteris diferents sobre les files.');
   document.getElementById('sensitivity-table').innerHTML = taula('Comparació dels dos criteris',
@@ -2219,7 +2220,7 @@ function actualitzar() {
   const detall = mapaCalor(files, hotelsVisibles);
   alluvial(files);
   const perfil = [selectorHotel, selectorDiposit, selectorSegment]
-    .map(selector => selector.options[selector.selectedIndex].textContent).join('; ');
+    .map(selector => selector.options[selector.selectedIndex].textContent).join(', ');
   const n = files.reduce((total, fila) => total + fila.n, 0);
   document.getElementById('profile').textContent = `${perfil}. n = ${nombre(n)}`;
   let text;
@@ -2229,7 +2230,7 @@ function actualitzar() {
     const comparacio = [franges[0], franges[4], franges[5]].map(franja => {
       const d = resum(files, franja);
       return `${franja} dies: ${d.n ? percentatge(d.rate) : 'sense dades'} (n = ${nombre(d.n)})`;
-    }).join('; ');
+    }).join(', ');
     text = `<p>En el conjunt seleccionat, ${comparacio}.</p>`;
   }
   if (selectorHotel.value === 'all' && selectorDiposit.value === 'No Deposit' && selectorSegment.value === 'all') {
@@ -2240,7 +2241,7 @@ function actualitzar() {
   }
   if (detall.some(d => d.n > 0 && d.n < 100)) text += '<p class="warning">Les cel·les amb n < 100 s’han marcat amb un contorn discontinu. Els seus percentatges es basen en poques reserves.</p>';
   document.getElementById('readout').innerHTML = text;
-  document.getElementById('profile-table').innerHTML = taula('Total conjunt i desglossament per hotel; les files no se sumen',
+  document.getElementById('profile-table').innerHTML = taula('Total conjunt i desglossament per hotel. Les files no se sumen',
     ['Grup', 'Antelació', 'Cancel·lades', 'Total n', 'Taxa'], detall.map(d =>
       [d.label, `${d.franja} dies`, nombre(d.canceled), nombre(d.n), d.n ? percentatge(d.rate) : 'Sense dades']));
 }

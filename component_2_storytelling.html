@@ -115,31 +115,66 @@ noscript { display: block; margin-top: 30px !important; }
   svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
-.project-nav, .section-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 16px 0;
-  font-size: .9rem;
-  border-bottom: 1px solid #d3d8dc;
+.site-shell, .site-shell *, .documents-footer { box-sizing: border-box; }
+.site-shell {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid #cbd1d7;
 }
-.project-nav { max-width: 1136px; margin: 0 auto 24px; }
-.project-nav a, .section-nav a { text-decoration: underline; text-underline-offset: 4px; }
-.project-nav [aria-current="page"] { color: #242a30; border-bottom: 2px solid #526575; }
-.documents-footer { max-width: 1136px; margin: 40px auto 0; padding-bottom: 24px; }
-.documents-footer p { font-size: .88rem; color: #505b65; }
-.project-nav a:focus-visible, .section-nav a:focus-visible { outline: 3px solid #bd7919; outline-offset: 4px; }
-[id] { scroll-margin-top: 24px; }
-
-body > .project-nav, .documents-footer { width: calc(100% - 64px); max-width: 1036px; }
-body > .project-nav { margin-top: 20px; }
+.site-shell-inner { max-width: 1136px; margin: auto; padding: 12px 32px 8px; }
+.site-brand { margin: 0 0 8px; color: #505b65; font-size: .85rem; }
+.site-shell .project-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: .95rem;
+}
+.project-nav a, .project-nav [aria-current] {
+  display: block;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-weight: 400;
+}
+.project-nav [aria-current] { background: #edf4f7; border-color: #1c587c; color: #242a30; }
+.project-nav a:hover { background: #f3f5f6; text-decoration: underline; }
+.step-index { color: #505b65; }
+.journey-position { margin: 5px 0 0; font-size: .8rem; color: #505b65; }
+.documents-footer {
+  max-width: 1136px;
+  margin: 24px auto 40px;
+  padding: 24px 32px;
+  border-top: 1px solid #cbd1d7;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: .95rem;
+}
+.section-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: .9rem; }
+.project-nav a:focus-visible, .section-nav a:focus-visible,
+.documents-footer a:focus-visible { outline: 3px solid #bd7919; outline-offset: 3px; }
+[id] { scroll-margin-top: 160px; }
 @media (max-width: 700px) {
-  body > .project-nav, .documents-footer { width: calc(100% - 36px); }
+  .site-shell-inner { padding: 10px 12px 6px; }
+  .site-shell .project-nav { font-size: .82rem; gap: 3px; }
+  .project-nav a, .project-nav [aria-current] { padding: 7px 5px; }
+  .documents-footer { margin: 20px 16px; padding: 20px 0; }
+  [id] { scroll-margin-top: 180px; }
+}
+@media print {
+  .site-shell, .documents-footer { display: none; }
+  .document-content { padding: 0; }
 }</style>
 </head>
-<body><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><span aria-current="page">Història</span>
-<a href="PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
-<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav>
+<body><div data-common-shell="true" class="site-shell"><div class="site-shell-inner"><p class="site-brand">PAC3. Reserves hoteleres</p><nav data-documents="true" class="project-nav" aria-label="Recorregut del projecte"><span aria-current="page"><span class="step-index">1.</span> Història</span>
+<a href="PAC3_analisi_i_disseny.html#inici"><span class="step-index">2.</span> Anàlisi i disseny</a>
+<a href="guio_docent/informe_guio.html#inici"><span class="step-index">3.</span> Suport en R</a></nav><p class="journey-position">Document 1 de 3</p></div></div><!-- final-capcalera --><div data-document-content="true" class="document-content">
   <a class="skip" href="#historia">Salta al contingut</a>
 
   <header id="inici" class="wrap">
@@ -2271,7 +2306,5 @@ document.getElementById('preset-no').addEventListener('click', () => seleccionar
 document.getElementById('preset-online').addEventListener('click', () => seleccionarExemple('all', 'Online TA'));
 document.getElementById('reset').addEventListener('click', () => seleccionarExemple('all', 'all'));
 actualitzar();</script>
-<div data-document-footer="true" class="documents-footer"><p>Continua amb un altre document del projecte.</p><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><span aria-current="page">Història</span>
-<a href="PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
-<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav></div></body>
+<!-- final-contingut --></div><div data-document-footer="true" class="documents-footer" aria-label="Continuació del recorregut"><a href="PAC3_analisi_i_disseny.html#inici">Continua amb l’anàlisi i el disseny</a></div></body>
 </html>

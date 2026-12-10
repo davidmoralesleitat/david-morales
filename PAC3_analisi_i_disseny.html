@@ -4,11 +4,8 @@
   background: white;
 }
 
-body {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 48px 32px 80px;
-}
+body { margin: 0; }
+.document-content { max-width: 1200px; margin: 0 auto; padding: 32px 32px 48px; }
 
 h1 { font-size: 2.4rem; line-height: 1.2; font-weight: 500; margin-bottom: 20px; }
 header { border-bottom: 1px solid #cbd1d7; padding-bottom: 20px; margin-bottom: 35px; }
@@ -40,7 +37,7 @@ blockquote { margin: 24px 0; padding: 1px 0 1px 20px; border-left: 3px solid #9f
 .mini svg { display: block; width: 100%; max-height: 80px; }
 
 @media (max-width: 700px) {
-  body { padding: 24px 16px; }
+  .document-content { padding: 24px 16px; }
   h1 { font-size: 2rem; }
   .storyboard { grid-template-columns: 1fr 1fr; }
 }
@@ -53,24 +50,65 @@ blockquote { margin: 24px 0; padding: 1px 0 1px 20px; border-left: 3px solid #9f
   a { color: inherit; }
 }
 
-.project-nav, .section-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding: 16px 0;
-  font-size: .9rem;
-  border-bottom: 1px solid #d3d8dc;
+.site-shell, .site-shell *, .documents-footer { box-sizing: border-box; }
+.site-shell {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #fff;
+  border-bottom: 1px solid #cbd1d7;
 }
-.project-nav { max-width: 1136px; margin: 0 auto 24px; }
-.project-nav a, .section-nav a { text-decoration: underline; text-underline-offset: 4px; }
-.project-nav [aria-current="page"] { color: #242a30; border-bottom: 2px solid #526575; }
-.documents-footer { max-width: 1136px; margin: 40px auto 0; padding-bottom: 24px; }
-.documents-footer p { font-size: .88rem; color: #505b65; }
-.project-nav a:focus-visible, .section-nav a:focus-visible { outline: 3px solid #bd7919; outline-offset: 4px; }
-[id] { scroll-margin-top: 24px; }</style><body><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><a href="component_2_storytelling.html#inici">Història</a>
-<span aria-current="page">Anàlisi i disseny</span>
-<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav><header id="inici"><p>PAC3. Components 1 i 2</p><h1>Anàlisi de reserves hoteleres</h1><p>Exploració de les dades i memòria de la visualització</p><nav class="section-nav" aria-label="Apartats de l’informe"><a href="#preguntes">Preguntes i dades</a><a href="#resultats">Resultats</a><a href="#troballes">Troballes</a><a href="#disseny">Disseny</a><a href="#limitacions">Limitacions</a><a href="#bibliografia">Bibliografia</a></nav></header><h2>Presentació</h2>
-<p>Aquest informe explica l’anàlisi i les decisions que sustenten la història sobre antelació i cancel·lacions. El document «Execució en R» conserva el codi i les sortides completes com a suport. Pots accedir als tres documents amb el menú superior o inferior.</p>
+.site-shell-inner { max-width: 1136px; margin: auto; padding: 12px 32px 8px; }
+.site-brand { margin: 0 0 8px; color: #505b65; font-size: .85rem; }
+.site-shell .project-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  font-size: .95rem;
+}
+.project-nav a, .project-nav [aria-current] {
+  display: block;
+  padding: 8px 12px;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-weight: 400;
+}
+.project-nav [aria-current] { background: #edf4f7; border-color: #1c587c; color: #242a30; }
+.project-nav a:hover { background: #f3f5f6; text-decoration: underline; }
+.step-index { color: #505b65; }
+.journey-position { margin: 5px 0 0; font-size: .8rem; color: #505b65; }
+.documents-footer {
+  max-width: 1136px;
+  margin: 24px auto 40px;
+  padding: 24px 32px;
+  border-top: 1px solid #cbd1d7;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  font-size: .95rem;
+}
+.section-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; font-size: .9rem; }
+.project-nav a:focus-visible, .section-nav a:focus-visible,
+.documents-footer a:focus-visible { outline: 3px solid #bd7919; outline-offset: 3px; }
+[id] { scroll-margin-top: 160px; }
+@media (max-width: 700px) {
+  .site-shell-inner { padding: 10px 12px 6px; }
+  .site-shell .project-nav { font-size: .82rem; gap: 3px; }
+  .project-nav a, .project-nav [aria-current] { padding: 7px 5px; }
+  .documents-footer { margin: 20px 16px; padding: 20px 0; }
+  [id] { scroll-margin-top: 180px; }
+}
+@media print {
+  .site-shell, .documents-footer { display: none; }
+  .document-content { padding: 0; }
+}</style><body><div data-common-shell="true" class="site-shell"><div class="site-shell-inner"><p class="site-brand">PAC3. Reserves hoteleres</p><nav data-documents="true" class="project-nav" aria-label="Recorregut del projecte"><a href="component_2_storytelling.html#inici"><span class="step-index">1.</span> Història</a>
+<span aria-current="page"><span class="step-index">2.</span> Anàlisi i disseny</span>
+<a href="guio_docent/informe_guio.html#inici"><span class="step-index">3.</span> Suport en R</a></nav><p class="journey-position">Document 2 de 3</p></div></div><!-- final-capcalera --><div data-document-content="true" class="document-content"><header id="inici"><p>PAC3. Components 1 i 2</p><h1>Anàlisi de reserves hoteleres</h1><p>Exploració de les dades i memòria de la visualització</p><nav class="section-nav" aria-label="Apartats de l’informe"><a href="#preguntes">Preguntes i dades</a><a href="#resultats">Resultats</a><a href="#troballes">Troballes</a><a href="#disseny">Disseny</a><a href="#limitacions">Limitacions</a><a href="#bibliografia">Bibliografia</a></nav></header><h2>Presentació</h2>
+<p>Aquest informe explica l’anàlisi i les decisions que sustenten la història sobre antelació i cancel·lacions. El document «Suport en R» conserva el codi i les sortides completes com a suport. Pots accedir als tres documents amb la barra comuna, que es manté visible durant la lectura.</p>
 <h2>Component 1. Analítica visual</h2>
 <h3 id="preguntes">1. Preguntes inicials</h3>
 <table>
@@ -251,6 +289,4 @@ blockquote { margin: 24px 0; padding: 1px 0 1px 20px; border-left: 3px solid #9f
 <p>Universitat Oberta de Catalunya. (2025). <em>La importància del què i el com en visualització de dades</em> [nota docent, març de 2025]. Universitat Oberta de Catalunya. Material facilitat a l’aula.</p>
 </li>
 </ul>
-<div data-document-footer="true" class="documents-footer"><p>Continua amb un altre document del projecte.</p><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><a href="component_2_storytelling.html#inici">Història</a>
-<span aria-current="page">Anàlisi i disseny</span>
-<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav></div></body></html>
+<!-- final-contingut --></div><div data-document-footer="true" class="documents-footer" aria-label="Continuació del recorregut"><a href="component_2_storytelling.html#inici">Anterior: Història</a><a href="guio_docent/informe_guio.html#inici">Consulta el suport en R</a></div></body></html>

@@ -113,9 +113,33 @@ noscript { display: block; margin-top: 30px !important; }
   .chart-scroll { overflow: visible; }
   .chart-scroll svg { min-width: 0; width: 100%; }
   svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+
+.project-nav, .section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 16px 0;
+  font-size: .9rem;
+  border-bottom: 1px solid #d3d8dc;
+}
+.project-nav { max-width: 1136px; margin: 0 auto 24px; }
+.project-nav a, .section-nav a { text-decoration: underline; text-underline-offset: 4px; }
+.project-nav [aria-current="page"] { color: #242a30; border-bottom: 2px solid #526575; }
+.documents-footer { max-width: 1136px; margin: 40px auto 0; padding-bottom: 24px; }
+.documents-footer p { font-size: .88rem; color: #505b65; }
+.project-nav a:focus-visible, .section-nav a:focus-visible { outline: 3px solid #bd7919; outline-offset: 4px; }
+[id] { scroll-margin-top: 24px; }
+
+body > .project-nav, .documents-footer { width: calc(100% - 64px); max-width: 1036px; }
+body > .project-nav { margin-top: 20px; }
+@media (max-width: 700px) {
+  body > .project-nav, .documents-footer { width: calc(100% - 36px); }
 }</style>
 </head>
-<body>
+<body><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><span aria-current="page">Història</span>
+<a href="PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
+<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav>
   <a class="skip" href="#historia">Salta al contingut</a>
 
   <header id="inici" class="wrap">
@@ -322,9 +346,7 @@ noscript { display: block; margin-top: 30px !important; }
       <a href="https://doi.org/10.1016/j.dib.2018.11.126">DOI: 10.1016/j.dib.2018.11.126</a>.
       S’ha utilitzat el CSV facilitat amb l’activitat. Els càlculs s’han fet en R.
     </p>
-    <p>
-      <a href="PAC3_analisi_i_disseny.html">Informe d’anàlisi, decisions de disseny i bibliografia</a>
-    </p>
+
   </footer>
 
   <script id="dataset" type="application/json">{
@@ -2249,5 +2271,7 @@ document.getElementById('preset-no').addEventListener('click', () => seleccionar
 document.getElementById('preset-online').addEventListener('click', () => seleccionarExemple('all', 'Online TA'));
 document.getElementById('reset').addEventListener('click', () => seleccionarExemple('all', 'all'));
 actualitzar();</script>
-</body>
+<div data-document-footer="true" class="documents-footer"><p>Continua amb un altre document del projecte.</p><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><span aria-current="page">Història</span>
+<a href="PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
+<a href="guio_docent/informe_guio.html#inici">Execució en R</a></nav></div></body>
 </html>

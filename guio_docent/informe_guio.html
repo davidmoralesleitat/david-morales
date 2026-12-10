@@ -51,7 +51,25 @@ blockquote { margin: 24px 0; padding: 1px 0 1px 20px; border-left: 3px solid #9f
   h2, h3 { break-after: avoid; }
   img, .storyboard { break-inside: avoid; }
   a { color: inherit; }
-}</style><body><header><p>PAC3. Component 1</p><h1>Execució del guió de reserves hoteleres</h1><p><a href="../PAC3_analisi_i_disseny.html">Tornar a l’informe principal</a></p></header><p>Aquest fitxer parteix de <code>hotel_bookings.R</code>, de Julià Minguillón.
+}
+
+.project-nav, .section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 16px 0;
+  font-size: .9rem;
+  border-bottom: 1px solid #d3d8dc;
+}
+.project-nav { max-width: 1136px; margin: 0 auto 24px; }
+.project-nav a, .section-nav a { text-decoration: underline; text-underline-offset: 4px; }
+.project-nav [aria-current="page"] { color: #242a30; border-bottom: 2px solid #526575; }
+.documents-footer { max-width: 1136px; margin: 40px auto 0; padding-bottom: 24px; }
+.documents-footer p { font-size: .88rem; color: #505b65; }
+.project-nav a:focus-visible, .section-nav a:focus-visible { outline: 3px solid #bd7919; outline-offset: 4px; }
+[id] { scroll-margin-top: 24px; }</style><body><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><a href="../component_2_storytelling.html#inici">Història</a>
+<a href="../PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
+<span aria-current="page">Execució en R</span></nav><header id="inici"><p>PAC3. Component 1</p><h1>Execució del guió de reserves hoteleres</h1><p>Document de suport amb el codi i les sortides de l’exploració.</p></header><p>Aquest fitxer parteix de <code>hotel_bookings.R</code>, de Julià Minguillón.
 Es mantenen els sis apartats del guió i s'hi ajusten les rutes,
 alguns avisos i les etiquetes dels gràfics. L'original es conserva sense canvis.
 Les correccions es detallen a l'informe principal.</p>
@@ -844,4 +862,6 @@ Aquí es llisten les utilitzades en aquesta execució del guió.</p>
 <p>Ripley, B. D. i Venables, W. N. (s. d.). <em>Maximum-likelihood Fitting of Univariate Distributions: fitdistr</em> [documentació del paquet MASS]. CRAN. <a href="https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/fitdistr.html">Documentació oficial</a>.</p>
 </li>
 </ul>
-</body></html>
+<div data-document-footer="true" class="documents-footer"><p>Continua amb un altre document del projecte.</p><nav data-documents="true" class="project-nav" aria-label="Documents del projecte"><a href="../component_2_storytelling.html#inici">Història</a>
+<a href="../PAC3_analisi_i_disseny.html#inici">Anàlisi i disseny</a>
+<span aria-current="page">Execució en R</span></nav></div></body></html>

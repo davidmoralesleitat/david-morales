@@ -17,7 +17,7 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-.story-navigation { position: sticky; top: 0; z-index: 100; background: white; max-width: none; justify-content: center; padding: 14px 24px; gap: 8px 22px; }
+.story-navigation.wrap { position: sticky; top: 0; z-index: 100; background: white; justify-content: center; padding: 14px 24px; gap: 8px 22px; }
 [id] { scroll-margin-top: 110px; }
 .selection-table th, .selection-table td { white-space: normal; text-align: left; vertical-align: top; min-width: 180px; }
 .selection-table td { min-width: 240px; }
@@ -48,6 +48,7 @@ nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 section { padding: 44px 0 32px; border-bottom: 1px solid var(--line); }
 h2 { font-size: 1.55rem; line-height: 1.35; font-weight: 500; margin: 0 0 20px; }
+.section-summary { font-size: 1.15rem; line-height: 1.4; margin: -6px 0 22px; color: #334957; }
 p { margin: 0 0 18px; max-width: 95ch; }
 strong, b { font-weight: 400; }
 figure { margin: 34px 0; }
@@ -103,7 +104,7 @@ noscript { display: block; margin-top: 30px !important; }
 
 @media (max-width: 700px) {
   [id] { scroll-margin-top: 180px; }
-  .story-navigation { font-size: .82rem; gap: 6px 15px; padding: 10px 18px; }
+  .story-navigation.wrap { font-size: .82rem; gap: 6px 15px; padding: 10px 18px; }
   .storyboard { grid-template-columns: 1fr 1fr; }
   .wrap { padding: 0 18px; }
   header { padding-top: 30px !important; }
@@ -162,9 +163,11 @@ noscript { display: block; margin-top: 30px !important; }
 
   <main id="historia" class="wrap">
     <section id="tria">
-      <h2>De les preguntes a la història</h2>
+      <h2>La tria</h2>
+      <p class="section-summary">Com s’ha seleccionat la història</p>
       <p>La història s’adreça a responsables de reserves i de gestió d’ingressos. Parteix d’una pregunta: les reserves fetes amb més antelació es cancel·len més? L’objectiu és comparar taxes entre perfils i entendre fins on es manté aquesta relació.</p>
       <p>L’exploració amb el guió d’R de Minguillón (2026) també va considerar les tarifes, les diferències entre hotels i el país registrat. La taula resumeix la tria entre les possibles històries.</p>
+      <p>La hipòtesi de partida era que una reserva feta amb més antelació tenia més marge perquè canviessin els plans. Per contrastar-la, es van comparar taxes per franja i després per hotel, dipòsit i segment comercial. La història es va seleccionar perquè respon una pregunta útil per al públic i permet comprovar si el patró es manté quan canvia la composició de les reserves. Les excepcions i el tractament de les files idèntiques en delimiten la conclusió.</p>
       <div class="tablewrap selection-table">
         <table>
           <caption>Possibles troballes, evidències i decisió</caption>
@@ -183,7 +186,8 @@ noscript { display: block; margin-top: 30px !important; }
       <p class="note">El país registrat també es va explorar. L’article original adverteix que la nacionalitat pot completar-se en arribar a l’hotel. Per això, aquesta variable no es tracta com una explicació directa de les cancel·lacions. L’antelació, l’hotel i l’indicador de cancel·lació no tenen valors absents.</p>
     </section>
     <section id="hotels">
-      <h2>En el conjunt, l’hotel de Lisboa té més cancel·lació</h2>
+      <h2>Els dos hotels</h2>
+      <p class="section-summary">En el conjunt, l’hotel de Lisboa té més cancel·lació</p>
       <p>
         En tot el conjunt es cancel·la el <span id="global-rate">37,0 %</span>
         de les reserves: 44.224 de 119.390. La taxa és del 41,7 % a l’hotel de
@@ -208,7 +212,8 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="patro">
-      <h2>De l’última setmana als 181–365 dies, la taxa augmenta</h2>
+      <h2>Antelació</h2>
+      <p class="section-summary">De l’última setmana als 181–365 dies, la taxa augmenta</p>
       <p>
         Amb 0–7 dies d’antelació, la taxa és del 9,6 %.
         Amb 181–365 dies arriba al 55,5 %. Són 45,8 punts
@@ -232,7 +237,8 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="calendari">
-      <h2>La diferència es manté en un any complet</h2>
+      <h2>Any complet</h2>
+      <p class="section-summary">La diferència es manté en un any complet</p>
       <p>El fitxer comença a mig any i acaba abans del desembre. Per comprovar que la comparació no depèn només d’aquesta cobertura desigual, es repeteix amb les arribades previstes de 2016, l’únic any complet. En tots dos hotels, la taxa de 181–365 dies continua superant la de 0–7 dies.</p>
       <div class="tablewrap"><table>
 <thead>
@@ -266,7 +272,8 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="contrasta">
-      <h2>El dipòsit i el segment introdueixen diferències</h2>
+      <h2>Filtres</h2>
+      <p class="section-summary">El dipòsit i el segment introdueixen diferències</p>
       <p>
         Entre les reserves sense dipòsit, la taxa creix fins als 181–365 dies,
         però baixa al 20,6 % quan se superen els 365 dies.
@@ -335,7 +342,8 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="duplicats">
-      <h2>Les files idèntiques afecten els percentatges</h2>
+      <h2>Files idèntiques</h2>
+      <p class="section-summary">Les files idèntiques afecten els percentatges</p>
       <p>
         El fitxer conté 31.994 files idèntiques addicionals. Com que no hi ha
         identificadors de reserva, no es pot saber si són duplicats erronis o
@@ -368,7 +376,8 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="conclusio">
-      <h2>Què es pot concloure?</h2>
+      <h2>Conclusions</h2>
+      <p class="section-summary">Què es pot concloure?</p>
       <p>
         En aquests dos hotels, les reserves de 181–365 dies d’antelació es
         cancel·len més sovint que les de 0–7 dies. La diferència es manté amb
@@ -389,7 +398,8 @@ noscript { display: block; margin-top: 30px !important; }
       </p>
     </section>
     <section id="disseny">
-      <h2>Una idea revisada durant el procés</h2>
+      <h2>Procés i disseny</h2>
+      <p class="section-summary">Una idea revisada durant el procés</p>
       <p>La idea inicial era «Com més antelació té una reserva, més probable és que es cancel·li». La baixada sense dipòsit després dels 365 dies va obligar a matisar-la. La idea final compara les franges de 0–7 i 181–365 dies i proposa mirar les taxes per perfil. No és una regla per a qualsevol antelació.</p>
       <p>La decisió més delicada ha estat mantenir un relat clar sense amagar-ne les excepcions. L’anàlisi de sensibilitat mostra que el criteri sobre les files també afecta la magnitud. La web aporta un criteri de comparació històrica, pendent de contrastar amb dades recents i amb els professionals que l’haurien d’utilitzar.</p>
       <details><summary>Guió gràfic i decisions de disseny</summary>
@@ -412,7 +422,7 @@ noscript { display: block; margin-top: 30px !important; }
 
   <footer id="fonts" class="wrap">
     <h2>Bibliografia</h2>
-    <p>Fonts de les dades, materials de l’assignatura i documentació consultada durant l’exploració i el desenvolupament. Els recursos de l’aula sense una adreça pública verificada s’identifiquen pel títol i pel PID.</p>
+    <p>Fonts de les dades, materials de l’assignatura i documentació consultada durant l’exploració i el desenvolupament.</p>
     <ul>
 <li>
 <p>Antonio, N., de Almeida, A. i Nunes, L. (2019). <em>Hotel booking demand datasets</em>. Data in Brief, 22, 41–49. <a href="https://doi.org/10.1016/j.dib.2018.11.126">https://doi.org/10.1016/j.dib.2018.11.126</a>.</p>
@@ -424,7 +434,7 @@ noscript { display: block; margin-top: 30px !important; }
 <p>Equip de desenvolupament de ggplot2. (s. d.). <em>Modify components of a theme</em> [documentació de ggplot2]. Tidyverse. <a href="https://ggplot2.tidyverse.org/reference/theme.html">Documentació oficial</a>.</p>
 </li>
 <li>
-<p>Gil Bellosta, C. J. (s. d.). <em>Introducció a ggplot2 i ggmap</em> [recurs d’aprenentatge, PID_00249220]. Fundació Universitat Oberta de Catalunya. Material facilitat a l’aula.</p>
+<p>Gil Bellosta, C. J. (s. d.). <em>Introducció a ggplot2 i ggmap</em> [Recurs d’aprenentatge textual]. Fundació Universitat Oberta de Catalunya (FUOC).</p>
 </li>
 <li>
 <p>Kałędkowski, D. (2026). <em>marimekko: Marimekko Plots for ggplot2</em> [manual del paquet R]. CRAN. <a href="https://cran.r-project.org/web/packages/marimekko/refman/marimekko.html">Documentació oficial</a>.</p>
@@ -433,16 +443,16 @@ noscript { display: block; margin-top: 30px !important; }
 <p>Minguillón, J. (2017). <em>Anàlisi visual de dades: conceptes bàsics i eines</em>. Item: revista de biblioteconomia i documentació, 63, 155–173. Col·legi Oficial de Bibliotecaris-Documentalistes de Catalunya. <a href="https://dialnet.unirioja.es/servlet/articulo?codigo=6448650">Fitxa de l’article</a>.</p>
 </li>
 <li>
-<p>Minguillón, J. (2026). <em>Visual analytics of hotel bookings data</em> [guió docent en R, setembre de 2026]. Universitat Oberta de Catalunya. Fitxer <code>hotel_bookings.R</code> facilitat a l’aula.</p>
+<p>Minguillón, J. (2026). <em>Visual analytics of hotel bookings data</em> [Guió docent en R]. Universitat Oberta de Catalunya (UOC).</p>
 </li>
 <li>
-<p>Minguillón Alfonso, J. (2021). <em>Introducció a l’anàlisi visual mitjançant D3: dades, layouts, visualitzacions</em> [recurs d’aprenentatge, 2a ed., PID_00279533]. Fundació Universitat Oberta de Catalunya. Material facilitat a l’aula.</p>
+<p>Minguillón Alfonso, J. (2021). <em>Introducció a l’anàlisi visual mitjançant D3: dades, layouts, visualitzacions</em> (2a ed.) [Recurs d’aprenentatge textual]. Fundació Universitat Oberta de Catalunya (FUOC).</p>
 </li>
 <li>
-<p>Pascual Cid, V. (s. d.-a). <em>Bones pràctiques en visualització de dades</em> [recurs d’aprenentatge, PID_00272391]. Fundació Universitat Oberta de Catalunya. <a href="https://materials.campus.uoc.edu/daisy/Materials/PID_00272391/pdf/PID_00272391.pdf">Material docent</a>.</p>
+<p>Pascual Cid, V. (s. d.-a). <em>Bones pràctiques en visualització de dades</em> [Recurs d’aprenentatge textual]. Fundació Universitat Oberta de Catalunya (FUOC).</p>
 </li>
 <li>
-<p>Pascual Cid, V. (s. d.-b). <em>Introducció a Tableau</em> [recurs d’aprenentatge, PID_00246774]. Fundació Universitat Oberta de Catalunya. <a href="https://materials.campus.uoc.edu/daisy/Materials/PID_00246774/pdf/PID_00246774.pdf">Material docent</a>.</p>
+<p>Pascual Cid, V. (s. d.-b). <em>Introducció a Tableau</em> [Recurs d’aprenentatge textual]. Fundació Universitat Oberta de Catalunya (FUOC).</p>
 </li>
 <li>
 <p>Ramos, C. M. Q., Isam Ashqar, R. i Contreiras, A. (2025). <em>Design of Dashboards for CRM Associated with Health and Wellbeing Tourism</em>. A V. G. Duffy (ed.), HCI International 2024 – Late Breaking Papers, Lecture Notes in Computer Science, 15376, 154–172. Springer Nature Switzerland. <a href="https://doi.org/10.1007/978-3-031-76809-5_12">https://doi.org/10.1007/978-3-031-76809-5_12</a>.</p>
@@ -457,7 +467,7 @@ noscript { display: block; margin-top: 30px !important; }
 <p>Ripley, B. D. i Venables, W. N. (s. d.). <em>Maximum-likelihood Fitting of Univariate Distributions: fitdistr</em> [documentació del paquet MASS]. CRAN. <a href="https://stat.ethz.ch/R-manual/R-devel/library/MASS/html/fitdistr.html">Documentació oficial</a>.</p>
 </li>
 <li>
-<p>Universitat Oberta de Catalunya. (2025). <em>La importància del què i el com en visualització de dades</em> [nota docent, març de 2025]. Universitat Oberta de Catalunya. Material facilitat a l’aula.</p>
+<p>Universitat Oberta de Catalunya. (2025). <em>La importància del què i el com en visualització de dades</em> [Nota docent]. Universitat Oberta de Catalunya (UOC).</p>
 </li>
 </ul>
 

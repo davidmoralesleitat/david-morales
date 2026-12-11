@@ -202,7 +202,7 @@ noscript { display: block; margin-top: 30px !important; }
 
   <main id="historia" class="wrap">
     <section id="hotels">
-      <h2>Lisboa té una taxa de cancel·lació més alta</h2>
+      <h2>En el conjunt, l’hotel de Lisboa té més cancel·lació</h2>
       <p>
         En tot el conjunt es cancel·la el <span id="global-rate">37,0 %</span>
         de les reserves: 44.224 de 119.390. La taxa és del 41,7 % a l’hotel de
@@ -227,11 +227,11 @@ noscript { display: block; margin-top: 30px !important; }
     </section>
 
     <section id="patro">
-      <h2>Les reserves amb més antelació es cancel·len més sovint</h2>
+      <h2>De l’última setmana als 181–365 dies, la taxa augmenta</h2>
       <p>
         Amb 0–7 dies d’antelació, la taxa és del 9,6 %.
         Amb 181–365 dies arriba al 55,5 %. Són 45,8 punts
-        percentuals de diferència. L’increment també s’observa quan es mira cada
+        percentuals de diferència, calculats abans d’arrodonir les taxes. L’increment també s’observa quan es mira cada
         hotel per separat.
       </p>
       <figure>
@@ -312,7 +312,9 @@ noscript { display: block; margin-top: 30px !important; }
         complet. Segons l’article original, aquest camp es calcula a partir dels
         pagaments registrats abans de l’arribada o la cancel·lació. Per interpretar
         aquesta xifra caldria conèixer millor la gestió dels pagaments i de les
-        reserves dels hotels. Refundable només té 162 casos.
+        reserves dels hotels. El camp no descriu necessàriament el dipòsit conegut
+        quan es va fer la reserva i no demostra l’efecte d’una política comercial.
+        Refundable només té 162 casos.
       </p>
       <p class="note">TA significa agència de viatges i TO, operador turístic.</p>
     </section>
@@ -1832,6 +1834,36 @@ noscript { display: block; margin-top: 30px !important; }
       "pas": "Nits i persones >0",
       "n": 117395,
       "exclos_en_el_pas": 31
+    }
+  ],
+  "calendar_check": [
+    {
+      "hotel": "City Hotel",
+      "lead_band": "0–7",
+      "n": 5502,
+      "canceled": 701,
+      "rate": 0.1274082151945
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "0–7",
+      "n": 4321,
+      "canceled": 264,
+      "rate": 0.06109696829438
+    },
+    {
+      "hotel": "City Hotel",
+      "lead_band": "181–365",
+      "n": 6959,
+      "canceled": 4021,
+      "rate": 0.5778129041529
+    },
+    {
+      "hotel": "Resort Hotel",
+      "lead_band": "181–365",
+      "n": 3169,
+      "canceled": 1120,
+      "rate": 0.3534237929946
     }
   ],
   "adr": [
